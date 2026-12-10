@@ -1,90 +1,48 @@
-import api from './api';
-
-export interface LevelCompleted {
-  id: number;
-  idUser: number;
-  level: number;
-  userSolution: string;
-  quality?: number | null;
-  evaluation?: string | null;
-}
-
-export interface SaveLevelPayload {
-  idUser: number;
-  level: number;
-  userSolution: string;
-}
-
-export interface UpdateLevelPayload {
-  userSolution?: string;
-}
-
-export interface ChallengeContext {
-  property: string;
-  description: string;
-  instructions: string;
-  solution: string;
-  html?: string;
-}
-
-export interface EvaluateLevelPayload {
-  idUser: number;
-  level: number;
-  userSolution: string;
-  challenge: ChallengeContext;
-}
+import { messages } from '../locale/pt-BR';
+import type {
+  ApiDataResponse,
+  EvaluateLevelPayload,
+  LevelCompleted,
+  SaveLevelPayload,
+  UpdateLevelPayload,
+} from '../types/api';
+import { request } from '../utils/errors';
+import { api } from './api';
 
 export const levelService = {
-  async saveLevel(data: SaveLevelPayload): Promise<LevelCompleted> {
-    try {
-      const response = await api.post<{ message: string; data: LevelCompleted }>('/api/levels', data);
-      return response.data.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao salvar level');
-    }
-  },
+  saveLevel: (payload: SaveLevelPayload) =>
+    request(
+      async () => (await api.post<ApiDataResponse<LevelCompleted>>('/api/levels', payload)).data.data,
+      messages.errors.saveLevel,
+    ),
 
-  async evaluateLevel(data: EvaluateLevelPayload): Promise<LevelCompleted> {
-    try {
-      const response = await api.post<{ message: string; data: LevelCompleted }>('/api/levels/evaluate', data);
-      return response.data.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao avaliar resposta');
-    }
-  },
+  evaluateLevel: (payload: EvaluateLevelPayload) =>
+    request(
+      async () => (await api.post<ApiDataResponse<LevelCompleted>>('/api/levels/evaluate', payload)).data.data,
+      messages.errors.evaluateLevel,
+    ),
 
-  async getLevelsByUser(idUser: number): Promise<LevelCompleted[]> {
-    try {
-      const response = await api.get<{ data: LevelCompleted[] }>(`/api/levels/user/${idUser}`);
-      return response.data.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao buscar levels do usuário');
-    }
-  },
+  getLevelsByUser: (idUser: number) =>
+    request(
+      async () => (await api.get<ApiDataResponse<LevelCompleted[]>>(`/api/levels/user/${idUser}`)).data.data,
+      messages.errors.fetchLevels,
+    ),
 
-  async getLevelByUserAndLevel(idUser: number, level: number): Promise<LevelCompleted> {
-    try {
-      const response = await api.get<{ data: LevelCompleted }>(`/api/levels/user/${idUser}/level/${level}`);
-      return response.data.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao buscar level do usuário');
-    }
-  },
+  getLevelByUserAndLevel: (idUser: number, level: number) =>
+    request(
+      async () =>
+        (await api.get<ApiDataResponse<LevelCompleted>>(`/api/levels/user/${idUser}/level/${level}`)).data.data,
+      messages.errors.fetchLevel,
+    ),
 
-  async updateLevel(id: number, data: UpdateLevelPayload): Promise<LevelCompleted> {
-    try {
-      const response = await api.put<{ message: string; data: LevelCompleted }>(`/api/levels/${id}`, data);
-      return response.data.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao atualizar level');
-    }
-  },
+  updateLevel: (id: number, payload: UpdateLevelPayload) =>
+    request(
+      async () => (await api.put<ApiDataResponse<LevelCompleted>>(`/api/levels/${id}`, payload)).data.data,
+      messages.errors.updateLevel,
+    ),
 
-  async deleteLevel(id: number): Promise<void> {
-    try {
+  deleteLevel: (id: number) =>
+    request(async () => {
       await api.delete(`/api/levels/${id}`);
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Erro ao excluir level');
-    }
-  },
+    }, messages.errors.deleteLevel),
 };

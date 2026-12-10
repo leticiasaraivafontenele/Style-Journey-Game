@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { avatars } from '../../utils/avatarHelper';
-import { avatarStrings } from '../../strings/pt-br/avatar';
 import { TiArrowBackOutline, TiArrowForwardOutline } from 'react-icons/ti';
+import { AVATARS } from '../../constants/avatars';
+import { format, messages } from '../../locale/pt-BR';
+import { cn } from '../../utils/styles';
 
 interface AvatarSelectorProps {
   selectedAvatarId: number;
@@ -9,78 +9,67 @@ interface AvatarSelectorProps {
   disabled?: boolean;
 }
 
+const ARROW_CLASSES = 'text-gray-800 hover:text-yellow-600 font-bold cursor-pointer disabled:cursor-not-allowed';
+
 export default function AvatarSelector({ selectedAvatarId, onAvatarSelect, disabled = false }: AvatarSelectorProps) {
-  const [currentIndex, setCurrentIndex] = useState(() => {
-    const index = avatars.findIndex(avatar => avatar.id === selectedAvatarId);
-    return index !== -1 ? index : 0;
-  });
+  const currentIndex = Math.max(
+    AVATARS.findIndex((avatar) => avatar.id === selectedAvatarId),
+    0,
+  );
+  const currentAvatar = AVATARS[currentIndex];
 
-  const handlePrevious = () => {
-    const newIndex = currentIndex === 0 ? avatars.length - 1 : currentIndex - 1;
-    setCurrentIndex(newIndex);
-    onAvatarSelect(avatars[newIndex].id);
+  const selectByOffset = (offset: number) => {
+    const index = (currentIndex + offset + AVATARS.length) % AVATARS.length;
+    onAvatarSelect(AVATARS[index].id);
   };
-
-  const handleNext = () => {
-    const newIndex = currentIndex === avatars.length - 1 ? 0 : currentIndex + 1;
-    setCurrentIndex(newIndex);
-    onAvatarSelect(avatars[newIndex].id);
-  };
-
-  const currentAvatar = avatars[currentIndex];
 
   return (
     <div className="flex flex-col items-center space-y-1 w-full">
-      <label className="block text-sm font-medium text-gray-700">
-        {avatarStrings.selectAvatarLabel}
-      </label>
-      
+      <span className="block text-sm font-medium text-gray-700">{messages.avatar.select}</span>
+
       <div className="flex items-center justify-center">
         <button
           type="button"
-          onClick={handlePrevious}
+          onClick={() => selectByOffset(-1)}
           disabled={disabled}
-          className="text-gray-800 hover:text-yellow-600 font-bold cursor-pointer disabled:cursor-not-allowed"
-          aria-label={avatarStrings.previousAvatarButton}
+          className={ARROW_CLASSES}
+          aria-label={messages.avatar.previous}
         >
-          <TiArrowBackOutline className="text-lg"/>
+          <TiArrowBackOutline className="text-lg" />
         </button>
 
-        <div className="flex flex-col items-center space-y-2 mx-4">
-          <div className="w-32 h-32 rounded-lg flex items-center justify-center overflow-hidden border-2 border-black ">
-            <img
-              src={currentAvatar.image}
-              className="w-full h-full object-contain"
-            />
-          </div>
+        <div className="w-32 h-32 mx-4 rounded-lg flex items-center justify-center overflow-hidden border-2 border-black">
+          <img
+            src={currentAvatar.image}
+            alt={format(messages.avatar.option, { id: currentAvatar.id })}
+            className="w-full h-full object-contain"
+          />
         </div>
 
         <button
           type="button"
-          onClick={handleNext}
+          onClick={() => selectByOffset(1)}
           disabled={disabled}
-          className="text-gray-800 hover:text-yellow-600 font-bold cursor-pointer disabled:cursor-not-allowed"
-          aria-label={avatarStrings.nextAvatarButton}
+          className={ARROW_CLASSES}
+          aria-label={messages.avatar.next}
         >
           <TiArrowForwardOutline className="text-lg" />
         </button>
       </div>
 
       <div className="flex space-x-2">
-        {avatars.map((avatar, index) => (
+        {AVATARS.map((avatar, index) => (
           <button
             key={avatar.id}
             type="button"
-            onClick={() => {
-              setCurrentIndex(index);
-              onAvatarSelect(avatar.id);
-            }}
+            onClick={() => onAvatarSelect(avatar.id)}
             disabled={disabled}
-            className={`w-3 h-3 rounded-full transition-all duration-200 ${
-              index === currentIndex
-                ? 'bg-yellow-600 scale-125'
-                : 'bg-gray-300 hover:bg-gray-400'
-            } cursor-pointer disabled:cursor-not-allowed`}
+            aria-label={format(messages.avatar.option, { id: avatar.id })}
+            aria-pressed={index === currentIndex}
+            className={cn(
+              'w-3 h-3 rounded-full transition-all duration-200 cursor-pointer disabled:cursor-not-allowed',
+              index === currentIndex ? 'bg-yellow-600 scale-125' : 'bg-gray-300 hover:bg-gray-400',
+            )}
           />
         ))}
       </div>

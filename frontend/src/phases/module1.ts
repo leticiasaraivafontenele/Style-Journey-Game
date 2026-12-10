@@ -1,31 +1,4 @@
-import type { IPhase } from '.';
-
-export interface IModule1Phase extends IPhase {
-  /**
-   * HTML structure of the board using fantasy tags, with /n and /tab tokens.
-   *
-   * Serves two purposes:
-   *  1. Displayed to the user as a code reference (read-only terminal).
-   *  2. Evaluated via querySelectorAll to verify CSS selectors — both the
-   *     solution and the user's input are run against this DOM, and the
-   *     resulting element sets are compared. Any semantically equivalent
-   *     selector is therefore accepted.
-   */
-  html: string;
-  /**
-   * CSS selector that identifies the container/shelf elements in the board.
-   * Used by parseBoardFromHtml to know which elements act as rows.
-   * Example: 'prateleira, mesa'
-   */
-  containerSelector: string;
-  /**
-   * Tag name of the individual item elements inside each container.
-   * Used by parseBoardFromHtml to find board items and map their classes
-   * to visual ItemCodes.
-   * Example: 'poção'
-   */
-  itemTag: string;
-}
+import type { SelectorPhase } from '../types/phase';
 
 // ─── Shared constants for module 1's game world ───────────────────────────────
 // All phases in this module use the same fantasy HTML vocabulary.
@@ -37,7 +10,7 @@ const ITEM_TAG = 'poção';
 
 // ─── Phase definitions ────────────────────────────────────────────────────────
 
-export const module1Phases: IModule1Phase[] = [
+export const module1Phases: SelectorPhase[] = [
   {
     id: 1,
     property: 'Seletor de Tipo',
