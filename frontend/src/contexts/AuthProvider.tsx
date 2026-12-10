@@ -15,14 +15,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch {
-      // Even if the server fails to revoke the refresh token, the local session must end.
-    } finally {
-      clearSession();
-      setSession(EMPTY_SESSION);
-    }
+    await authService.logout().catch(() => undefined);
+    clearSession();
+    setSession(EMPTY_SESSION);
   }, []);
 
   const updateProfile = useCallback((profile: Omit<SessionUser, 'userId'>) => {

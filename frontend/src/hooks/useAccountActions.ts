@@ -7,7 +7,6 @@ import { getErrorMessage } from '../utils/errors';
 import { useAuth } from './useAuth';
 import { useToast } from './useToast';
 
-/** Logout and account deletion, shared by the map settings menu. */
 export const useAccountActions = () => {
   const { userId, logout } = useAuth();
   const { addToast } = useToast();
@@ -20,7 +19,6 @@ export const useAccountActions = () => {
     navigate(ROUTES.home);
   };
 
-  /** Returns true when the account was deleted. */
   const handleDeleteAccount = async (): Promise<boolean> => {
     if (userId === null) return false;
     setIsProcessing(true);

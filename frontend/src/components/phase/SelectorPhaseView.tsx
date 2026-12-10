@@ -24,7 +24,6 @@ interface SelectorPhaseViewProps {
   completedRecord: LevelCompleted | null;
 }
 
-/** A module 1 phase: the player writes a CSS selector and the board highlights what it selects. */
 export default function SelectorPhaseView({ phase, completedRecord }: SelectorPhaseViewProps) {
   const navigate = useNavigate();
 

@@ -1,11 +1,9 @@
 import { decodePhaseHtml } from '../../utils/phaseHtml';
 
-/** Matches `##text##` markers, which are rendered as highlighted code. */
 const HIGHLIGHT_PATTERN = /(##[^#]+##)/g;
 
 const isHighlight = (part: string) => part.startsWith('##') && part.endsWith('##');
 
-/** Renders phase text, turning /n into line breaks, /tab into indentation and ##x## into highlights. */
 export default function FormattedText({ text }: { text?: string }) {
   if (!text) return null;
 

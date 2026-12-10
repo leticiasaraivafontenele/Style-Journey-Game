@@ -1,4 +1,3 @@
-/** Position of each phase disc over the module map image, in phase order. */
 const DISC_PATH: ReadonlyArray<{ top: string; left: string }> = [
   { top: '6.5%', left: '50%' },
   { top: '13%', left: '45%' },

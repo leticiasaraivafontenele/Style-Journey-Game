@@ -10,5 +10,4 @@ export const MODULE_1: GameModule = {
   phases: module1Phases,
 };
 
-/** Modules shown on the map, in order. Module 2 is not playable yet. */
 export const MODULES: GameModule[] = [MODULE_1];

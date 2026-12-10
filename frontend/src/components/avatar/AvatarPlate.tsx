@@ -10,7 +10,6 @@ interface AvatarPlateProps {
   onSettingsClick: () => void;
 }
 
-/** HUD shown on the map: player info on the left and the settings button on the right. */
 export default function AvatarPlate({ username, avatarId, level, onSettingsClick }: AvatarPlateProps) {
   const avatarImage = getAvatarImage(avatarId);
 

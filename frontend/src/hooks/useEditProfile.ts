@@ -52,7 +52,6 @@ export const useEditProfile = () => {
     setValues((prev) => ({ ...prev, [field]: value }));
   };
 
-  /** Returns true when the profile was saved. */
   const handleUpdate = async (): Promise<boolean> => {
     if (userId === null) return false;
     setError(null);

@@ -4,7 +4,6 @@ import { config } from '../config/env';
 import { ROUTES } from '../constants/routes';
 import { clearSession, getAccessToken, setAccessToken } from './session';
 
-/** The backend answers 403 when the access token is invalid or expired. */
 const EXPIRED_TOKEN_STATUS = 403;
 
 export const api = axios.create({

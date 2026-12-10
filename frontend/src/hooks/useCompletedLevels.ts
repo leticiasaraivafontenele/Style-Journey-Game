@@ -5,7 +5,6 @@ import type { LevelCompleted } from '../types/api';
 import { getErrorMessage } from '../utils/errors';
 import { useAuth } from './useAuth';
 
-/** Loads every level the logged-in user has completed. */
 export const useCompletedLevels = () => {
   const { userId } = useAuth();
   const [levels, setLevels] = useState<LevelCompleted[]>([]);

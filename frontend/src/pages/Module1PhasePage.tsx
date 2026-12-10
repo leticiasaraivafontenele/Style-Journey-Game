@@ -22,7 +22,6 @@ export default function Module1PhasePage() {
     );
   }
 
-  // Keying by phase id resets every piece of phase state when moving to the next phase.
   return <Module1Phase key={phase.id} phase={phase} />;
 }
 

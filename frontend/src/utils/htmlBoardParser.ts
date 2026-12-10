@@ -14,17 +14,6 @@ function classesToItemCode(classList: DOMTokenList): ItemCode {
   return 'r';
 }
 
-/**
- * Parses the phase HTML into a structured board layout.
- *
- * @param phaseHtml - Raw HTML string from the phase definition (with /n, /tab tokens).
- * @param containerSelector - CSS selector for the container/shelf elements (e.g. 'prateleira, mesa').
- * @param itemTag - Tag name of the individual board items inside each container (e.g. 'poção').
- *
- * Every element in the result carries its `htmlIndex` — its position in the flat
- * list produced by querySelectorAll('*'). This matches the indices returned by
- * `getSelectedElementIndices`, so highlighted indices map directly to board elements.
- */
 export function parseBoardFromHtml(
   phaseHtml: string,
   containerSelector: string,

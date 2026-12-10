@@ -18,7 +18,6 @@ const ITEM_IMAGES: Record<ItemCode, string> = {
   gi: potionGreenTagImage,
 };
 
-// Full class strings so Tailwind can detect them at build time.
 const RING_CLASSES: Record<HighlightTone, string> = {
   blue: 'ring-2 ring-blue-400 shadow-blue-400 shadow-xl/50',
   green: 'ring-2 ring-green-500 shadow-green-500 shadow-xl/50',

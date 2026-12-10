@@ -8,7 +8,6 @@ interface PhaseFeedbackProps {
   error: string | null;
 }
 
-/** Message below the terminal telling the player whether the answer worked. */
 export default function PhaseFeedback({ result, error }: PhaseFeedbackProps) {
   if (!error && !result) return null;
 

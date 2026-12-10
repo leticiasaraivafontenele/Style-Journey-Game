@@ -13,7 +13,6 @@ interface ModalPaperProps {
   children?: ReactNode;
 }
 
-/** A modal drawn on a sheet of paper, with close and optional back buttons. */
 export default function ModalPaper({ open, onClose, onBack, darkenBackground, children }: ModalPaperProps) {
   if (!open) return null;
 

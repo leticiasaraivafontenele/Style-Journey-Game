@@ -3,12 +3,9 @@ import FormattedText from '../ui/FormattedText';
 
 interface TerminalSimulatorProps {
   title: string;
-  /** Code shown above the input (or the whole content when read-only). */
   before?: string;
-  /** Code shown after the input; its first line stays on the input's line. */
   after?: string;
   value?: string;
-  /** When omitted the terminal is read-only and no input is rendered. */
   onChange?: (value: string) => void;
   inputClassName?: string;
 }

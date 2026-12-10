@@ -43,7 +43,6 @@ export const useRegister = () => {
     return null;
   };
 
-  /** Returns true when the account was created. */
   const handleRegister = async (): Promise<boolean> => {
     const validationError = validate();
     setError(validationError);

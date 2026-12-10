@@ -1,6 +1,5 @@
 import { FiAlertTriangle } from 'react-icons/fi';
 
-/** Reserves a fixed-height row so the form does not jump when an error appears. */
 export default function FormError({ message }: { message: string | null }) {
   return (
     <div className="h-5" role="alert" aria-live="polite">

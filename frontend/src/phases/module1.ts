@@ -1,14 +1,8 @@
 import type { SelectorPhase } from '../types/phase';
 
-// ─── Shared constants for module 1's game world ───────────────────────────────
-// All phases in this module use the same fantasy HTML vocabulary.
-// Change these here if the game world changes.
-
 const BASE_HTML = `<div class="escritório">/n/tab<prateleira id="alta">/n/tab/tab<poção></poção>/n/tab/tab<poção class="azul"></poção>/n/tab</prateleira>/n/tab<prateleira>/n/tab/tab<poção class="azul"></poção>/n/tab</prateleira>/n/tab<mesa>/n/tab/tab<poção></poção>/n/tab</mesa>/n</div>`;
 const CONTAINER_SELECTOR = 'prateleira, mesa';
 const ITEM_TAG = 'poção';
-
-// ─── Phase definitions ────────────────────────────────────────────────────────
 
 export const module1Phases: SelectorPhase[] = [
   {

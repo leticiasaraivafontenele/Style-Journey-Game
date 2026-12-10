@@ -26,14 +26,11 @@ interface PhaseLayoutProps {
   moduleTitle: string;
   backgroundImage: string;
   challenge: ChallengeContext;
-  /** The user's previous result for this phase, if it was already completed. */
   completedRecord: LevelCompleted | null;
-  /** Checks the answer locally before it is sent to the AI evaluator. */
   validateAnswer: (answer: string) => boolean;
   onAnswerChange?: (answer: string) => void;
   onAnswerChecked?: (answer: string, correct: boolean) => void;
   onNextPhase: () => void;
-  /** The phase board, rendered on the right side. */
   children?: ReactNode;
 }
 

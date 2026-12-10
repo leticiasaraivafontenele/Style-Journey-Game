@@ -7,7 +7,6 @@ interface FullScreenProps {
   className?: string;
 }
 
-/** A full-viewport screen with a cover background image and centered content. */
 export default function FullScreen({ background, children, className }: FullScreenProps) {
   return (
     <div

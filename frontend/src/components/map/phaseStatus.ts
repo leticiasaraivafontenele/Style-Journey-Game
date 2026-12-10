@@ -8,7 +8,6 @@ export interface PhaseStatus {
   showAvatar: boolean;
 }
 
-/** Completed phases are green, the next playable phase is orange and the rest are locked. */
 export function getPhaseStatus(phaseId: number, userLevel: number): PhaseStatus {
   if (phaseId <= userLevel) {
     return { discImage: baseGreenImage, textColor: 'text-lime-700', canAccess: true, showStars: true, showAvatar: false };
