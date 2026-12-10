@@ -6,17 +6,17 @@ import { loginStrings } from '../strings/pt-br/login';
 import { useAuth } from '../contexts/AuthContext';
 
 interface UseLoginReturn {
-  username: string;
+  email: string;
   password: string;
   error: string | null;
   isLoading: boolean;
-  setUsername: (value: string) => void;
+  setEmail: (value: string) => void;
   setPassword: (value: string) => void;
   handleLogin: () => Promise<void>;
 }
 
 export const useLogin = (): UseLoginReturn => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -27,7 +27,7 @@ export const useLogin = (): UseLoginReturn => {
   const handleLogin = async () => {
     setError(null);
 
-    if (!username || !password) {
+    if (!email || !password) {
       setError(loginStrings.errorMessage);
       return;
     }
@@ -35,7 +35,7 @@ export const useLogin = (): UseLoginReturn => {
     setIsLoading(true);
 
     try {
-      const response = await authService.login({ username, password });
+      const response = await authService.login({ email, password });
 
       login(
         response.userData.accessToken,
@@ -47,7 +47,7 @@ export const useLogin = (): UseLoginReturn => {
 
       flashMessenger('success', loginStrings.loginSuccessMessage);
 
-      setUsername('');
+      setEmail('');
       setPassword('');
 
       navigate('/map');
@@ -59,11 +59,11 @@ export const useLogin = (): UseLoginReturn => {
   };
 
   return {
-    username,
+    email,
     password,
     error,
     isLoading,
-    setUsername,
+    setEmail,
     setPassword,
     handleLogin,
   };

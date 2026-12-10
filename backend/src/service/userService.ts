@@ -1,157 +1,118 @@
 import bcrypt from "bcryptjs";
-import { userRepository } from "../repository/userRepository.js";
+import { sequelize } from "../db/connection.js";
+import { AppError } from "../errors/AppError.js";
+import { messages } from "../locale/pt-BR.js";
 import { UserInstance } from "../model/userModel.js";
-import { generateAccessToken, generateRefreshToken } from "../auth/auth.js";
+import { levelCompletedRepository } from "../repository/levelCompletedRepository.js";
+import { userRepository } from "../repository/userRepository.js";
+import { LoginInput, RegisterInput, UpdateUserInput } from "../schema/userSchemas.js";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../utils/jwt.js";
+import { toUserDTO, UserDTO } from "../utils/userDto.js";
 
-interface RegisterData {
-  username: string;
-  email: string;
-  password: string;
-  avatarId?: number;
-}
+const SALT_ROUNDS = 10;
 
 interface LoginResult {
-  user: {
-    id: number;
-    username: string;
-    email: string;
-    avatarId: number;
-    level: number;
-  };
+  user: UserDTO;
   accessToken: string;
   refreshToken: string;
 }
 
-export class UserService {
-  async register(userData: RegisterData): Promise<{ username: string; email: string }> {
-    const existingUser = await userRepository.existsByUsername(userData.username);
-    
-    if (existingUser) {
-      throw new Error("USER_ALREADY_EXISTS");
+const findUserOrFail = async (id: number): Promise<UserInstance> => {
+  const user = await userRepository.findById(id);
+  if (!user) {
+    throw new AppError(404, messages.user.notFound);
+  }
+  return user;
+};
+
+const ensureUnique = async (
+  { email, username }: { email?: string; username?: string },
+  currentUserId?: number,
+): Promise<void> => {
+  if (email) {
+    const owner = await userRepository.findByEmail(email);
+    if (owner && owner.id !== currentUserId) {
+      throw new AppError(409, messages.user.emailTaken);
     }
-
-    const hashedPassword = await bcrypt.hash(userData.password, 10);
-    
-    const user = await userRepository.create({
-      username: userData.username,
-      email: userData.email,
-      password: hashedPassword,
-      avatarId: userData.avatarId,
-    });
-
-    return {
-      username: user.username,
-      email: user.email,
-    };
   }
 
-  async login(username: string, password: string): Promise<LoginResult> {
-    const user = await userRepository.findByUsername(username);
+  if (username) {
+    const owner = await userRepository.findByUsername(username);
+    if (owner && owner.id !== currentUserId) {
+      throw new AppError(409, messages.user.usernameTaken);
+    }
+  }
+};
 
-    if (!user) {
-      throw new Error("USER_NOT_FOUND");
+export const userService = {
+  async register(data: RegisterInput): Promise<UserDTO> {
+    await ensureUnique(data);
+
+    const user = await userRepository.create({
+      ...data,
+      password: await bcrypt.hash(data.password, SALT_ROUNDS),
+    });
+
+    return toUserDTO(user);
+  },
+
+  async login({ email, password }: LoginInput): Promise<LoginResult> {
+    const user = await userRepository.findByEmail(email);
+    const isValid = user !== null && (await bcrypt.compare(password, user.password));
+
+    if (!user || !isValid) {
+      throw new AppError(401, messages.auth.invalidCredentials);
     }
 
-    const isValidPassword = await bcrypt.compare(password, user.password);
-    
-    if (!isValidPassword) {
-      throw new Error("INVALID_PASSWORD");
-    }
-
-    const accessToken = await generateAccessToken(user.dataValues);
-    const refreshToken = await generateRefreshToken(user.dataValues);
-
+    const accessToken = generateAccessToken(user.id);
+    const refreshToken = generateRefreshToken(user.id);
     await userRepository.update(user, { refreshToken });
 
-    return {
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        avatarId: user.avatarId ?? 1,
-        level: user.level ?? 1,
-      },
-      accessToken,
-      refreshToken,
-    };
-  }
+    return { user: toUserDTO(user), accessToken, refreshToken };
+  },
 
-  async refreshToken(refreshToken: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const jwt = require("jsonwebtoken");
-      const { jwtConfig } = require("../config/database.js");
-      
-      jwt.verify(refreshToken, jwtConfig.refreshSecretKey, async (err: any) => {
-        if (err) {
-          reject(new Error("INVALID_TOKEN"));
-          return;
-        }
+  async refreshAccessToken(refreshToken: string): Promise<string> {
+    const userId = verifyRefreshToken(refreshToken);
+    const user = userId === null ? null : await userRepository.findById(userId);
 
-        try {
-          const user = await userRepository.findByRefreshToken(refreshToken);
+    if (!user || user.refreshToken !== refreshToken) {
+      throw new AppError(403, messages.auth.invalidSession);
+    }
 
-          if (!user) {
-            reject(new Error("USER_NOT_FOUND"));
-            return;
-          }
+    return generateAccessToken(user.id);
+  },
 
-          const accessToken = await generateAccessToken(user.dataValues);
-          resolve(accessToken);
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-  }
+  async logout(refreshToken: string | undefined): Promise<void> {
+    const userId = refreshToken ? verifyRefreshToken(refreshToken) : null;
+    if (userId === null) return;
 
-  async logout(refreshToken: string): Promise<void> {
-    const user = await userRepository.findByRefreshToken(refreshToken);
-
-    if (user) {
+    const user = await userRepository.findById(userId);
+    if (user && user.refreshToken === refreshToken) {
       await userRepository.update(user, { refreshToken: null });
     }
-  }
+  },
 
-  async getUserByRefreshToken(refreshToken: string): Promise<UserInstance | null> {
-    return await userRepository.findByRefreshToken(refreshToken);
-  }
+  async getUser(id: number): Promise<UserDTO> {
+    return toUserDTO(await findUserOrFail(id));
+  },
 
-  async getUserById(id: number): Promise<UserInstance> {
-    const user = await userRepository.findById(id);
+  async updateUser(id: number, data: UpdateUserInput): Promise<UserDTO> {
+    const user = await findUserOrFail(id);
+    await ensureUnique(data, id);
 
-    if (!user) {
-      throw new Error("USER_NOT_FOUND");
-    }
+    const changes = data.password
+      ? { ...data, password: await bcrypt.hash(data.password, SALT_ROUNDS) }
+      : data;
 
-    return user;
-  }
-
-  async updateUser(
-    id: number,
-    data: Partial<{ username: string; email: string; password: string; avatarId: number; level: number }>
-  ): Promise<UserInstance> {
-    const user = await userRepository.findById(id);
-
-    if (!user) {
-      throw new Error("USER_NOT_FOUND");
-    }
-
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
-    }
-
-    return await userRepository.update(user, data);
-  }
+    return toUserDTO(await userRepository.update(user, changes));
+  },
 
   async deleteUser(id: number): Promise<void> {
-    const user = await userRepository.findById(id);
+    const user = await findUserOrFail(id);
 
-    if (!user) {
-      throw new Error("USER_NOT_FOUND");
-    }
-
-    await userRepository.delete(id);
-  }
-}
-
-export const userService = new UserService();
+    await sequelize.transaction(async (transaction) => {
+      await levelCompletedRepository.deleteByUser(id, transaction);
+      await userRepository.delete(user, transaction);
+    });
+  },
+};

@@ -1,7 +1,7 @@
 import api from './api';
 
 export interface LoginCredentials {
-  username: string;
+  email: string;
   password: string;
 }
 
@@ -14,7 +14,6 @@ export interface LoginResponse {
     avatarId: number;
     level: number;
     accessToken: string;
-    refreshToken: string;
   };
 }
 

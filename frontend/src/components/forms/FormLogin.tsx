@@ -8,11 +8,11 @@ interface FormLoginProps {
 
 export default function FormLogin({ onSwitchToRegister }: FormLoginProps) {
   const {
-    username,
+    email,
     password,
     error,
     isLoading,
-    setUsername,
+    setEmail,
     setPassword,
     handleLogin,
   } = useLogin();
@@ -29,18 +29,19 @@ export default function FormLogin({ onSwitchToRegister }: FormLoginProps) {
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5">
         <div>
           <label
-            htmlFor="username"
+            htmlFor="email"
             className="block text-base font-medium text-black mb-1"
           >
-            {loginStrings.usernameLabel}
+            {loginStrings.emailLabel}
           </label>
           <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-black"
-            placeholder={loginStrings.usernamePlaceholder}
+            placeholder={loginStrings.emailPlaceholder}
             disabled={isLoading}
           />
         </div>
@@ -55,6 +56,7 @@ export default function FormLogin({ onSwitchToRegister }: FormLoginProps) {
           <input
             id="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full px-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-black"

@@ -1,8 +1,8 @@
 export const loginStrings = {
   title: "Login",
-  usernameLabel: "Usuário",
+  emailLabel: "E-mail",
   passwordLabel: "Senha",
-  usernamePlaceholder: "Digite seu usuário",
+  emailPlaceholder: "Digite seu e-mail",
   passwordPlaceholder: "Digite sua senha",
   loginButton: "Entrar",
   errorMessage: "Por favor, preencha todos os campos",

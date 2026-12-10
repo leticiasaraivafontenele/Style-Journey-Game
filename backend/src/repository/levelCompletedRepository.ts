@@ -1,54 +1,37 @@
-import { LevelCompleted } from "../db/dbconnetion.js";
-import { LevelCompletedInstance } from "../model/levelCompletedModel.js";
+import { Transaction } from "sequelize";
+import { LevelCompleted } from "../model/index.js";
+import { LevelCompletedAttributes, LevelCompletedInstance } from "../model/levelCompletedModel.js";
 
-export class LevelCompletedRepository {
-  async findByUser(idUser: number): Promise<LevelCompletedInstance[]> {
-    if (!LevelCompleted) {
-      throw new Error("LevelCompleted model not initialized");
-    }
-    return await LevelCompleted.findAll({ where: { idUser } });
-  }
+type CreateLevelData = Pick<LevelCompletedAttributes, "idUser" | "level" | "userSolution"> &
+  Partial<Pick<LevelCompletedAttributes, "quality" | "evaluation">>;
+type UpdateLevelData = Partial<Pick<LevelCompletedAttributes, "userSolution" | "quality" | "evaluation">>;
 
-  async findByUserAndLevel(idUser: number, level: number): Promise<LevelCompletedInstance | null> {
-    if (!LevelCompleted) {
-      throw new Error("LevelCompleted model not initialized");
-    }
-    return await LevelCompleted.findOne({ where: { idUser, level } });
-  }
+export const levelCompletedRepository = {
+  findById(id: number): Promise<LevelCompletedInstance | null> {
+    return LevelCompleted.findByPk(id);
+  },
 
-  async findById(id: number): Promise<LevelCompletedInstance | null> {
-    if (!LevelCompleted) {
-      throw new Error("LevelCompleted model not initialized");
-    }
-    return await LevelCompleted.findByPk(id);
-  }
+  findByUser(idUser: number): Promise<LevelCompletedInstance[]> {
+    return LevelCompleted.findAll({ where: { idUser }, order: [["level", "ASC"]] });
+  },
 
-  async create(data: {
-    idUser: number;
-    level: number;
-    userSolution: string;
-    quality?: number | null;
-    evaluation?: string | null;
-  }): Promise<LevelCompletedInstance> {
-    if (!LevelCompleted) {
-      throw new Error("LevelCompleted model not initialized");
-    }
-    return await LevelCompleted.create(data);
-  }
+  findByUserAndLevel(idUser: number, level: number): Promise<LevelCompletedInstance | null> {
+    return LevelCompleted.findOne({ where: { idUser, level } });
+  },
 
-  async update(
-    record: LevelCompletedInstance,
-    data: Partial<{ userSolution: string; quality: number | null; evaluation: string | null }>
-  ): Promise<LevelCompletedInstance> {
-    return await record.update(data);
-  }
+  create(data: CreateLevelData): Promise<LevelCompletedInstance> {
+    return LevelCompleted.create(data);
+  },
 
-  async delete(id: number): Promise<void> {
-    if (!LevelCompleted) {
-      throw new Error("LevelCompleted model not initialized");
-    }
-    await LevelCompleted.destroy({ where: { id } });
-  }
-}
+  update(record: LevelCompletedInstance, data: UpdateLevelData): Promise<LevelCompletedInstance> {
+    return record.update(data);
+  },
 
-export const levelCompletedRepository = new LevelCompletedRepository();
+  async delete(record: LevelCompletedInstance): Promise<void> {
+    await record.destroy();
+  },
+
+  async deleteByUser(idUser: number, transaction?: Transaction): Promise<void> {
+    await LevelCompleted.destroy({ where: { idUser }, transaction });
+  },
+};
