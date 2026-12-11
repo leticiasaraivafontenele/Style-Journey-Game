@@ -53,6 +53,7 @@ export const updateUserSchema = z.object({
     .int(validation.levelInvalid)
     .min(0, validation.levelInvalid)
     .optional(),
+  hasSeenIntro: z.boolean().optional(),
 });
 
 export const userIdParamsSchema = z.object({ id: idParam("id") });

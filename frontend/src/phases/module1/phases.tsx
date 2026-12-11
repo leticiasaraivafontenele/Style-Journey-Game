@@ -25,6 +25,15 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
     description: (
       <>
         <p>
+          Para dar um estilo a um elemento em css, voce deve escrever algo assim:
+        </p>
+        <p>
+            <HighlightedText>seletor {'{'} propriedade: valor; {'}'}</HighlightedText>.
+        </p>
+        <p>
+          O seletor é a parte que diz ao navegador quais elementos devem receber o estilo.
+        </p>
+        <p>
           Um <HighlightedText>seletor de tipo</HighlightedText> (ou seletor de tag) seleciona todos os elementos de um
           determinado nome de tag.
         </p>

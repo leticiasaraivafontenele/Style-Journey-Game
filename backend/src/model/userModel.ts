@@ -9,9 +9,10 @@ export interface UserAttributes {
   refreshToken: string | null;
   avatarId: number;
   level: number;
+  hasSeenIntro: boolean;
 }
 
-type UserCreationAttributes = Optional<UserAttributes, "id" | "refreshToken" | "avatarId" | "level">;
+type UserCreationAttributes = Optional<UserAttributes, "id" | "refreshToken" | "avatarId" | "level" | "hasSeenIntro">;
 
 export interface UserInstance extends Model<UserAttributes, UserCreationAttributes>, UserAttributes {}
 
@@ -57,6 +58,11 @@ export const User = sequelize.define<UserInstance>("User", {
     type: DataTypes.INTEGER,
     allowNull: false,
     defaultValue: 0,
+  },
+  hasSeenIntro: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
   },
 }, {
 
