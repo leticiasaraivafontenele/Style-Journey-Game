@@ -30,11 +30,17 @@ export interface ModulePhaseProps<TBoard> {
   gameModule: GameModule;
 }
 
+export interface ModuleIntro {
+  title: string;
+  description: string;
+}
+
 export interface GameModule {
   id: number;
   title: string;
   image: string;
   phaseBackground: string;
   phases: readonly PhaseDefinition<unknown>[];
+  intro?: ModuleIntro;
   renderPhase: (phaseId: number, completedRecord: LevelCompleted | null) => ReactNode;
 }

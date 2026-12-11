@@ -28,9 +28,9 @@ export const useLogin = () => {
     setIsLoading(true);
     try {
       const { userData } = await authService.login({ email, password });
-      const { accessToken, userId, username, avatarId, level } = userData;
+      const { accessToken, userId, username, avatarId, level, hasSeenIntro } = userData;
 
-      login({ userId, username, avatarId, level }, accessToken);
+      login({ userId, username, avatarId, level, hasSeenIntro }, accessToken);
       addToast('success', messages.auth.login.success);
       navigate(ROUTES.map);
     } catch (err) {

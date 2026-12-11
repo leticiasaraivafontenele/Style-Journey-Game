@@ -6,6 +6,7 @@ import AvatarPlate from '../components/avatar/AvatarPlate';
 import MapBackground from '../components/map/MapBackground';
 import ModalConfirm from '../components/modal/ModalConfirm';
 import ModalPaper from '../components/modal/ModalPaper';
+import ModalScroll from '../components/modal/ModalScroll';
 import Button from '../components/ui/Button';
 import { MODULE_1 } from '../constants/modules';
 import { phasePath } from '../constants/routes';
@@ -20,16 +21,22 @@ const { settings, about, logout, deleteAccount } = messages.map;
 
 export default function MapPage() {
   const navigate = useNavigate();
-  const { username, avatarId, level } = useAuth();
+  const { username, avatarId, level, hasSeenIntro, markIntroSeen } = useAuth();
   const { isProcessing, handleLogout, handleDeleteAccount } = useAccountActions();
-  const [activeModal, setActiveModal] = useState<ActiveModal>('none');
+  const [activeModal, setActiveModal] = useState<ActiveModal>(() => (hasSeenIntro ? 'none' : 'about'));
+  const [aboutFromSettings, setAboutFromSettings] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
 
   const closeAll = () => {
+    markIntroSeen();
     setActiveModal('none');
     setConfirmAction(null);
   };
   const openSettings = () => setActiveModal('settings');
+  const openAbout = () => {
+    setAboutFromSettings(true);
+    setActiveModal('about');
+  };
   const cancelConfirm = () => setConfirmAction(null);
 
   const confirmDelete = async () => {
@@ -59,7 +66,7 @@ export default function MapPage() {
             <Button size="lg" className="w-70" onClick={() => setActiveModal('editProfile')}>
               {settings.editProfile}
             </Button>
-            <Button size="lg" className="w-70" onClick={() => setActiveModal('about')}>
+            <Button size="lg" className="w-70" onClick={openAbout}>
               {settings.about}
             </Button>
             <Button size="lg" variant="danger" className="w-70" onClick={() => setConfirmAction('logout')}>
@@ -73,17 +80,13 @@ export default function MapPage() {
         <EditProfileForm onSuccess={closeAll} onRequestDelete={() => setConfirmAction('delete')} />
       </ModalPaper>
 
-      <ModalPaper open={activeModal === 'about'} onClose={closeAll} onBack={openSettings} darkenBackground>
-        <div className="flex flex-col items-center justify-center h-full gap-4 px-8 text-center">
-          <h2 className="text-3xl font-black font-start text-amber-900">{about.title}</h2>
-          <p className="text-amber-900 font-medium text-base leading-relaxed max-w-xl">
-            <strong>{about.gameName}</strong>
-            {about.description1}
-          </p>
-          <p className="text-amber-800 text-sm leading-relaxed max-w-xl">{about.description2}</p>
-          <p className="text-amber-700 text-xs mt-2">{about.footer}</p>
-        </div>
-      </ModalPaper>
+      <ModalScroll
+        open={activeModal === 'about'}
+        title={about.title}
+        description={about.description}
+        onClose={closeAll}
+        onBack={aboutFromSettings ? openSettings : undefined}
+      />
 
       <ModalConfirm
         open={confirmAction === 'logout'}

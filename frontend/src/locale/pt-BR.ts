@@ -64,6 +64,13 @@ export const messages = {
       selectors: "Módulo 1 - Seletores",
       colorsAndTypography: "Módulo 2 - Cores e Tipografia",
     },
+    moduleIntros: {
+      selectors: {
+        title: "A Magia dos Seletores",
+        description:
+          "Parece que o mago esta com dificuldade de organizar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as coisas que você quer estilizar no mundo da web.",
+      },
+    },
     hud: {
       levelPrefix: "LV:",
       settings: "Configurações",
@@ -75,13 +82,9 @@ export const messages = {
       logout: "Sair",
     },
     about: {
-      title: "Sobre",
-      gameName: "Style Journey",
-      description1:
-        " é um jogo educativo desenvolvido como Trabalho de Conclusão de Curso, com o objetivo de ensinar CSS de forma interativa e gamificada.",
-      description2:
-        "Explore os módulos do mapa, complete os desafios de estilização e evolua seu personagem enquanto aprende sobre seletores, cores, tipografia e muito mais.",
-      footer: "Desenvolvido com React, TypeScript e muito carinho.",
+      title: "Bem vindo a jornada dos estilos",
+      description:
+        "Você é um aprendiz das Folhas de Estilo em Cascata (ou CSS para os aventureiros mais experientes). Caminhe pelo mundo em busca dos pergaminhos antigos que contém os conhecimentos para estilizar tudo o que você imaginar no mundo da web. Treine seus conhecimentos ajudando magos e criaturas que encontrar pelo caminho.",
     },
     logout: {
       title: "Sair do jogo",

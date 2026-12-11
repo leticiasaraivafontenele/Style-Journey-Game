@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { TiArrowBackOutline } from 'react-icons/ti';
@@ -8,11 +9,12 @@ import { useAuth } from '../../hooks/useAuth';
 import { usePhaseAttempt } from '../../hooks/usePhaseAttempt';
 import { format, messages } from '../../locale/pt-BR';
 import { reactToText } from '../../phases/reactToText';
-import type { PhaseDefinition, SceneProps, Validator } from '../../phases/types';
+import type { ModuleIntro, PhaseDefinition, SceneProps, Validator } from '../../phases/types';
 import type { LevelCompleted } from '../../types/api';
 import { qualityToRating } from '../../utils/rating';
 import { bgImage } from '../../utils/styles';
 import ModalEvaluation from '../modal/ModalEvaluation';
+import ModalScroll from '../modal/ModalScroll';
 import Button from '../ui/Button';
 import PhaseFeedback from './PhaseFeedback';
 import StarRating from './StarRating';
@@ -28,6 +30,7 @@ interface PhaseBaseProps {
   terminalTitle?: string;
   challengeHtml?: string;
   incorrectMessage?: string;
+  intro?: ModuleIntro;
   scene: (props: SceneProps) => ReactNode;
 }
 
@@ -41,10 +44,12 @@ export default function PhaseBase({
   terminalTitle = 'css',
   challengeHtml,
   incorrectMessage,
+  intro,
   scene,
 }: PhaseBaseProps) {
   const navigate = useNavigate();
   const { avatarId } = useAuth();
+  const [showIntro, setShowIntro] = useState(intro !== undefined && completedRecord === null);
 
   const attempt = usePhaseAttempt({
     phaseId: phase.id,
@@ -169,6 +174,15 @@ export default function PhaseBase({
         evaluation={attempt.evaluation}
         onClose={attempt.closeEvaluation}
       />
+
+      {intro && (
+        <ModalScroll
+          open={showIntro}
+          title={intro.title}
+          description={intro.description}
+          onClose={() => setShowIntro(false)}
+        />
+      )}
     </div>
   );
 }

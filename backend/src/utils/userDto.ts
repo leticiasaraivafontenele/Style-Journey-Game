@@ -6,6 +6,7 @@ export interface UserDTO {
   email: string;
   avatarId: number;
   level: number;
+  hasSeenIntro: boolean;
 }
 
 export const toUserDTO = (user: UserInstance): UserDTO => ({
@@ -14,4 +15,5 @@ export const toUserDTO = (user: UserInstance): UserDTO => ({
   email: user.email,
   avatarId: user.avatarId,
   level: user.level,
+  hasSeenIntro: user.hasSeenIntro,
 });

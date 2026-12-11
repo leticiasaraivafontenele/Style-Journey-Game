@@ -9,6 +9,7 @@ export const MODULE_1 = defineModule({
   title: messages.map.modules.selectors,
   image: mapModule1Image,
   phaseBackground: module1PhaseImage,
+  intro: messages.map.moduleIntros.selectors,
   phases: module1Phases,
   PhaseComponent: Module1Phase,
 });

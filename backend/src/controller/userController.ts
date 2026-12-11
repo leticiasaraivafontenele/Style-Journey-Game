@@ -38,6 +38,7 @@ export const loginController = async (req: Request, res: Response) => {
       email: user.email,
       avatarId: user.avatarId,
       level: user.level,
+      hasSeenIntro: user.hasSeenIntro,
       accessToken,
     },
   });

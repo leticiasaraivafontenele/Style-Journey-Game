@@ -10,11 +10,14 @@ const KEYS = {
   userId: 'userId',
   avatarId: 'avatarId',
   level: 'level',
+  hasSeenIntro: 'hasSeenIntro',
 } as const;
 
 const DEFAULT_LEVEL = 1;
 
-export type SessionUser = Pick<User, 'username' | 'avatarId' | 'level'> & { userId: number };
+export type SessionUser = Pick<User, 'username' | 'avatarId' | 'level' | 'hasSeenIntro'> & { userId: number };
+
+export type SessionProfile = Pick<SessionUser, 'username' | 'avatarId' | 'level'>;
 
 export interface Session {
   accessToken: string | null;
@@ -22,6 +25,7 @@ export interface Session {
   username: string | null;
   avatarId: number;
   level: number;
+  hasSeenIntro: boolean;
 }
 
 export const EMPTY_SESSION: Session = {
@@ -30,6 +34,7 @@ export const EMPTY_SESSION: Session = {
   username: null,
   avatarId: DEFAULT_AVATAR_ID,
   level: DEFAULT_LEVEL,
+  hasSeenIntro: true,
 };
 
 const readNumber = (key: string): number | null => {
@@ -49,9 +54,10 @@ export const readSession = (): Session => ({
   username: Cookies.get(KEYS.username) ?? null,
   avatarId: readNumber(KEYS.avatarId) ?? DEFAULT_AVATAR_ID,
   level: readNumber(KEYS.level) ?? DEFAULT_LEVEL,
+  hasSeenIntro: Cookies.get(KEYS.hasSeenIntro) !== 'false',
 });
 
-export const saveProfile = ({ username, avatarId, level }: Omit<SessionUser, 'userId'>): void => {
+export const saveProfile = ({ username, avatarId, level }: SessionProfile): void => {
   Cookies.set(KEYS.username, username, COOKIE_OPTIONS);
   Cookies.set(KEYS.avatarId, String(avatarId), COOKIE_OPTIONS);
   Cookies.set(KEYS.level, String(level), COOKIE_OPTIONS);
@@ -60,7 +66,12 @@ export const saveProfile = ({ username, avatarId, level }: Omit<SessionUser, 'us
 export const saveSession = (user: SessionUser, accessToken: string): void => {
   setAccessToken(accessToken);
   Cookies.set(KEYS.userId, String(user.userId), COOKIE_OPTIONS);
+  Cookies.set(KEYS.hasSeenIntro, String(user.hasSeenIntro), COOKIE_OPTIONS);
   saveProfile(user);
+};
+
+export const saveIntroSeen = (): void => {
+  Cookies.set(KEYS.hasSeenIntro, 'true', COOKIE_OPTIONS);
 };
 
 export const clearSession = (): void => {

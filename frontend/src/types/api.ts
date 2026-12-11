@@ -4,6 +4,7 @@ export interface User {
   email: string;
   avatarId: number;
   level: number;
+  hasSeenIntro: boolean;
 }
 
 export interface LoginCredentials {
@@ -19,6 +20,7 @@ export interface LoginResponse {
     email: string;
     avatarId: number;
     level: number;
+    hasSeenIntro: boolean;
     accessToken: string;
   };
 }

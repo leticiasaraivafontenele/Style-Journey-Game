@@ -21,6 +21,7 @@ export default function Module1Phase({ phase, completedRecord, gameModule }: Mod
       challengeHtml={renderHtml(tree)}
       incorrectMessage={messages.phase.incorrectSelector}
       completedRecord={completedRecord}
+      intro={phase.id === gameModule.phases[0]?.id ? gameModule.intro : undefined}
       nextPhasePath={getNextPhasePath(gameModule, phase.id)}
       scene={(state) => <PotionScene board={phase.board} tree={tree} solution={phase.solution} {...state} />}
     />
