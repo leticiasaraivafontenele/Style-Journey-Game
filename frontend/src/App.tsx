@@ -1,23 +1,11 @@
-import { Route, Routes } from "react-router-dom";
-import { useEffect } from "react";
-import { RoutesPages } from './pages/main';
-import { useToast } from './contexts/ToastContext';
-import { setFlashMessengerCallback } from './utils/flashMessenger';
+import ToastContainer from './components/ToastContainer';
+import AppRoutes from './routes/AppRoutes';
 
-function App() {
-  const { addToast } = useToast();
-
-  useEffect(() => {
-    setFlashMessengerCallback(addToast);
-  }, [addToast]);
-
+export default function App() {
   return (
-      <div className="app">
-        <Routes>
-          <Route path="*" element={<RoutesPages />} />
-        </Routes>
-      </div>      
-  )
+    <div className="app">
+      <AppRoutes />
+      <ToastContainer />
+    </div>
+  );
 }
-
-export default App

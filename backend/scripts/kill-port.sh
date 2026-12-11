@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Script para matar processo usando uma porta específica
-# Uso: ./scripts/kill-port.sh [porta]
-
 PORT=${1:-5000}
 
 echo "🔍 Procurando processo usando porta $PORT..."

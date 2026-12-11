@@ -1,70 +1,42 @@
 import { useCallback } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { messages } from '../locale/pt-BR';
 import { levelService } from '../services/levelService';
 import { userService } from '../services/userService';
-import type { LevelCompleted, ChallengeContext } from '../services/levelService';
+import type { ChallengeContext } from '../types/api';
+import { useAuth } from './useAuth';
 
-export interface PhaseCheckResult {
-  completed: boolean;
-  levelCompleted: LevelCompleted | null;
-}
-
-export interface PhaseEvaluationResult {
+export interface PhaseEvaluation {
   quality: number | null;
   evaluation: string | null;
 }
 
-interface UsePhaseReturn {
-  checkPhaseCompleted: (level: number) => Promise<PhaseCheckResult>;
-  updateUserLevel: (level: number) => Promise<void>;
-  evaluatePhase: (
-    level: number,
-    userSolution: string,
-    challenge: ChallengeContext
-  ) => Promise<PhaseEvaluationResult>;
-}
-
-export const usePhase = (): UsePhaseReturn => {
+export const usePhase = () => {
   const { userId, level: currentLevel, updateProfile } = useAuth();
 
-  const checkPhaseCompleted = useCallback(async (level: number): Promise<PhaseCheckResult> => {
-    if (!userId) return { completed: false, levelCompleted: null };
-    try {
-      const data = await levelService.getLevelByUserAndLevel(userId, level);
-      return { completed: true, levelCompleted: data };
-    } catch {
-      return { completed: false, levelCompleted: null };
-    }
-  }, [userId]);
+  const updateUserLevel = useCallback(
+    async (level: number) => {
+      if (userId === null || level <= currentLevel) return;
+      try {
+        const updated = await userService.updateUser(userId, { level });
+        updateProfile({ username: updated.username, avatarId: updated.avatarId, level: updated.level });
+      } catch (err) {
+        console.error(messages.errors.updateUserLevel, err);
+      }
+    },
+    [userId, currentLevel, updateProfile],
+  );
 
-  const updateUserLevel = useCallback(async (level: number): Promise<void> => {
-    if (!userId || level <= currentLevel) return;
-    try {
-      const updated = await userService.updateUser(userId, { level });
-      updateProfile(updated.username, updated.avatarId, updated.level);
-    } catch (err) {
-      console.error('Erro ao atualizar level do usuário:', err);
-    }
-  }, [userId, currentLevel, updateProfile]);
+  const evaluatePhase = useCallback(
+    async (level: number, userSolution: string, challenge: ChallengeContext): Promise<PhaseEvaluation> => {
+      if (userId === null) throw new Error(messages.errors.unauthenticated);
 
-  const evaluatePhase = useCallback(async (
-    level: number,
-    userSolution: string,
-    challenge: ChallengeContext
-  ): Promise<PhaseEvaluationResult> => {
-    if (!userId) throw new Error('Usuário não autenticado');
+      const record = await levelService.evaluateLevel({ idUser: userId, level, userSolution, challenge });
+      await updateUserLevel(level);
 
-    // The local AI evaluates and the backend persists the result in one call.
-    // On failure this throws, so the phase is NOT completed and the user retries.
-    const record = await levelService.evaluateLevel({ idUser: userId, level, userSolution, challenge });
-    await updateUserLevel(level);
+      return { quality: record.quality ?? null, evaluation: record.evaluation ?? null };
+    },
+    [userId, updateUserLevel],
+  );
 
-    return { quality: record.quality ?? null, evaluation: record.evaluation ?? null };
-  }, [userId, updateUserLevel]);
-
-  return {
-    checkPhaseCompleted,
-    updateUserLevel,
-    evaluatePhase,
-  };
+  return { evaluatePhase };
 };

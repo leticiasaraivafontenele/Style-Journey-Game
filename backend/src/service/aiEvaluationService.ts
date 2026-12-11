@@ -1,19 +1,17 @@
-import { aiConfig } from "../config/database.js";
-
-export interface ChallengeContext {
-  property: string;
-  description: string;
-  instructions: string;
-  solution: string;
-  html?: string;
-}
+import { config } from "../config/env.js";
+import { AppError } from "../errors/AppError.js";
+import { messages } from "../locale/pt-BR.js";
+import { EVALUATION_MAX_LENGTH } from "../model/levelCompletedModel.js";
+import { ChallengeContext } from "../schema/levelSchemas.js";
 
 export interface AiEvaluation {
   quality: 1 | 2 | 3;
   evaluation: string;
 }
 
-const EVALUATION_MAX_LENGTH = 300;
+const aiConfig = config.ai;
+
+const aiUnavailable = () => new AppError(503, messages.level.evaluationUnavailable);
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -67,15 +65,14 @@ function buildUserPrompt(challenge: ChallengeContext, userSolution: string): str
   return lines.join("\n");
 }
 
-export class AiEvaluationService {
-
-  async warmup(): Promise<void> {
+export const aiEvaluationService = {
+  logStatus(): void {
     if (!aiConfig.geminiApiKey) {
       console.warn("GEMINI_API_KEY not set — AI evaluation will fail until configured.");
       return;
     }
     console.log(`Gemini model "${aiConfig.model}" configured and ready.`);
-  }
+  },
 
   async evaluate(challenge: ChallengeContext, userSolution: string): Promise<AiEvaluation> {
     const controller = new AbortController();
@@ -104,7 +101,7 @@ export class AiEvaluationService {
       });
     } catch (error) {
       console.error("Gemini request failed:", error);
-      throw new Error("AI_UNAVAILABLE");
+      throw aiUnavailable();
     } finally {
       clearTimeout(timeout);
     }
@@ -112,7 +109,7 @@ export class AiEvaluationService {
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "");
       console.error(`Gemini responded with status ${response.status}: ${errorBody}`);
-      throw new Error("AI_UNAVAILABLE");
+      throw aiUnavailable();
     }
 
     let content: string;
@@ -123,22 +120,20 @@ export class AiEvaluationService {
       content = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
     } catch (error) {
       console.error("Failed to read Gemini response body:", error);
-      throw new Error("AI_UNAVAILABLE");
+      throw aiUnavailable();
     }
 
     return parseEvaluation(content);
-  }
-}
+  },
+};
 
 function parseEvaluation(rawContent: string): AiEvaluation {
-  const cleaned = rawContent.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-
   let parsed: unknown;
   try {
-    parsed = JSON.parse(cleaned);
-  } catch (error) {
+    parsed = JSON.parse(rawContent);
+  } catch {
     console.error("Gemini returned non-JSON content:", rawContent);
-    throw new Error("AI_UNAVAILABLE");
+    throw aiUnavailable();
   }
 
   const { quality, evaluation } = (parsed ?? {}) as {
@@ -152,7 +147,7 @@ function parseEvaluation(rawContent: string): AiEvaluation {
     evaluation.trim() === ""
   ) {
     console.error("Gemini returned an invalid evaluation shape:", parsed);
-    throw new Error("AI_UNAVAILABLE");
+    throw aiUnavailable();
   }
 
   return {
@@ -160,5 +155,3 @@ function parseEvaluation(rawContent: string): AiEvaluation {
     evaluation: evaluation.trim().slice(0, EVALUATION_MAX_LENGTH),
   };
 }
-
-export const aiEvaluationService = new AiEvaluationService();

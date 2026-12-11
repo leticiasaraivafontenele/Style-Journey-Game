@@ -1,8 +1,11 @@
 import { wood3Image } from '../../assets';
-import { modalConfirmStrings } from '../../strings/pt-br/components';
+import { messages } from '../../locale/pt-BR';
+import { bgImage } from '../../utils/styles';
+import Button from '../ui/Button';
+import ModalOverlay from '../ui/ModalOverlay';
 
 interface ModalConfirmProps {
-  show: boolean;
+  open: boolean;
   title: string;
   message: string;
   confirmLabel?: string;
@@ -13,55 +16,38 @@ interface ModalConfirmProps {
 }
 
 export default function ModalConfirm({
-  show,
+  open,
   title,
   message,
-  confirmLabel = modalConfirmStrings.defaultConfirmLabel,
-  cancelLabel = modalConfirmStrings.defaultCancelLabel,
+  confirmLabel = messages.common.confirm,
+  cancelLabel = messages.common.cancel,
   onConfirm,
   onCancel,
   isLoading = false,
 }: ModalConfirmProps) {
-  if (!show) return null;
+  if (!open) return null;
 
   return (
     <>
+      <ModalOverlay onClick={onCancel} />
       <div
-        className="fixed inset-0 bg-black/30"
-        style={{ zIndex: 200 }}
-        onClick={onCancel}
-      />
-      <div
-        className="fixed top-4 right-4 px-20 pt-17 pb-8 rounded-xl min-w-64 max-w-80 flex flex-col justify-around items-start gap-1"
-        style={{
-          zIndex: 201,
-          backgroundImage: `url(${wood3Image})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          minWidth: '350px',
-          minHeight: '320px',
-        }}
+        role="dialog"
+        aria-modal="true"
+        className="fixed z-201 top-4 right-4 px-20 pt-17 pb-8 rounded-xl min-w-[350px] min-h-[320px] max-w-80 flex flex-col justify-around items-start gap-1"
+        style={bgImage(wood3Image)}
       >
-        <div className='bg-yellow-700/30 rounded-md p-1'>
+        <div className="bg-yellow-700/30 rounded-md p-1">
           <h3 className="text-xl font-start font-bold text-black mb-1">{title}</h3>
-          <p className="text-base font-medium text-black mb-4">{message}</p>          
+          <p className="text-base font-medium text-black mb-4">{message}</p>
         </div>
 
         <div className="flex gap-3 justify-end self-end">
-          <button
-            onClick={onCancel}
-            disabled={isLoading}
-            className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white font-start font-bold text-xs rounded-md transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button size="sm" onClick={onCancel} disabled={isLoading}>
             {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={isLoading}
-            className="px-4 py-2 bg-red-800 hover:bg-red-900 text-white font-start font-bold text-xs rounded-md transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isLoading ? modalConfirmStrings.loadingLabel : confirmLabel}
-          </button>
+          </Button>
+          <Button size="sm" variant="danger" onClick={onConfirm} disabled={isLoading}>
+            {isLoading ? messages.common.wait : confirmLabel}
+          </Button>
         </div>
       </div>
     </>

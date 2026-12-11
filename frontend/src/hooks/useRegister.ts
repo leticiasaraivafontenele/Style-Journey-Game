@@ -1,76 +1,67 @@
 import { useState } from 'react';
+import { DEFAULT_AVATAR_ID } from '../constants/avatars';
+import { messages } from '../locale/pt-BR';
 import { authService } from '../services/authService';
-import { flashMessenger } from '../utils/flashMessenger';
-import { registerStrings } from '../strings/pt-br/login';
+import { getErrorMessage } from '../utils/errors';
+import { useToast } from './useToast';
 
-interface UseRegisterReturn {
+export interface RegisterFormValues {
   username: string;
   email: string;
   password: string;
+  confirmPassword: string;
   avatarId: number;
-  error: string | null;
-  isLoading: boolean;
-  setUsername: (value: string) => void;
-  setEmail: (value: string) => void;
-  setPassword: (value: string) => void;
-  setAvatarId: (value: number) => void;
-  handleRegister: () => Promise<boolean>;
-  resetForm: () => void;
 }
 
-export const useRegister = (): UseRegisterReturn => {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [avatarId, setAvatarId] = useState(1);
+const INITIAL_VALUES: RegisterFormValues = {
+  username: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  avatarId: DEFAULT_AVATAR_ID,
+};
+
+export const useRegister = () => {
+  const [values, setValues] = useState<RegisterFormValues>(INITIAL_VALUES);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { addToast } = useToast();
+
+  const setField = <K extends keyof RegisterFormValues>(field: K, value: RegisterFormValues[K]) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  };
 
   const resetForm = () => {
-    setUsername('');
-    setEmail('');
-    setPassword('');
-    setAvatarId(1);
+    setValues(INITIAL_VALUES);
     setError(null);
   };
 
-  const handleRegister = async (): Promise<boolean> => {
-    setError(null);
+  const validate = (): string | null => {
+    const { username, email, password, confirmPassword } = values;
+    if (!username || !email || !password || !confirmPassword) return messages.auth.requiredFields;
+    if (password !== confirmPassword) return messages.auth.register.passwordMismatch;
+    return null;
+  };
 
-    if (!username || !email || !password) {
-      setError(registerStrings.errorMessage);
-      return false;
-    }
+  const handleRegister = async (): Promise<boolean> => {
+    const validationError = validate();
+    setError(validationError);
+    if (validationError) return false;
 
     setIsLoading(true);
-
     try {
+      const { username, email, password, avatarId } = values;
       await authService.register({ username, email, password, avatarId });
-      
-      flashMessenger("success", registerStrings.registerSuccessMessage);
-      
+      addToast('success', messages.auth.register.success);
       resetForm();
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : registerStrings.errorUndefinedMessage);
+      setError(getErrorMessage(err, messages.errors.register));
       return false;
     } finally {
       setIsLoading(false);
     }
   };
 
-  return {
-    username,
-    email,
-    password,
-    avatarId,
-    error,
-    isLoading,
-    setUsername,
-    setEmail,
-    setPassword,
-    setAvatarId,
-    handleRegister,
-    resetForm,
-  };
+  return { values, error, isLoading, setField, resetForm, handleRegister };
 };

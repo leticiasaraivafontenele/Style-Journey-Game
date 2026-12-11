@@ -1,70 +1,44 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
+import { ROUTES } from '../constants/routes';
+import { messages } from '../locale/pt-BR';
 import { authService } from '../services/authService';
-import { flashMessenger } from '../utils/flashMessenger';
-import { loginStrings } from '../strings/pt-br/login';
-import { useAuth } from '../contexts/AuthContext';
+import { getErrorMessage } from '../utils/errors';
+import { useAuth } from './useAuth';
+import { useToast } from './useToast';
 
-interface UseLoginReturn {
-  username: string;
-  password: string;
-  error: string | null;
-  isLoading: boolean;
-  setUsername: (value: string) => void;
-  setPassword: (value: string) => void;
-  handleLogin: () => Promise<void>;
-}
-
-export const useLogin = (): UseLoginReturn => {
-  const [username, setUsername] = useState('');
+export const useLogin = () => {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const { login } = useAuth();
+  const { addToast } = useToast();
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     setError(null);
 
-    if (!username || !password) {
-      setError(loginStrings.errorMessage);
+    if (!email || !password) {
+      setError(messages.auth.requiredFields);
       return;
     }
 
     setIsLoading(true);
-
     try {
-      const response = await authService.login({ username, password });
+      const { userData } = await authService.login({ email, password });
+      const { accessToken, userId, username, avatarId, level, hasSeenIntro } = userData;
 
-      login(
-        response.userData.accessToken,
-        response.userData.username,
-        response.userData.userId,
-        response.userData.avatarId,
-        response.userData.level,
-      );
-
-      flashMessenger('success', loginStrings.loginSuccessMessage);
-
-      setUsername('');
-      setPassword('');
-
-      navigate('/map');
+      login({ userId, username, avatarId, level, hasSeenIntro }, accessToken);
+      addToast('success', messages.auth.login.success);
+      navigate(ROUTES.map);
     } catch (err) {
-      setError(err instanceof Error ? err.message : loginStrings.errorUndefinedMessage);
+      setError(getErrorMessage(err, messages.errors.login));
     } finally {
       setIsLoading(false);
     }
   };
 
-  return {
-    username,
-    password,
-    error,
-    isLoading,
-    setUsername,
-    setPassword,
-    handleLogin,
-  };
+  return { email, password, error, isLoading, setEmail, setPassword, handleLogin };
 };

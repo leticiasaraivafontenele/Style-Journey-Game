@@ -1,97 +1,89 @@
 import axios from 'axios';
-import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import Cookies from 'js-cookie';
+import type { InternalAxiosRequestConfig } from 'axios';
+import { config } from '../config/env';
+import { ROUTES } from '../constants/routes';
+import { clearSession, getAccessToken, setAccessToken } from './session';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const ACCESS_TOKEN_KEY = 'accessToken';
+const EXPIRED_TOKEN_STATUS = 403;
 
 export const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: config.apiBaseUrl,
+  headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
-  const token = Cookies.get(ACCESS_TOKEN_KEY);
+api.interceptors.request.use((request) => {
+  const token = getAccessToken();
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    request.headers.Authorization = `Bearer ${token}`;
   }
-  return config;
+  return request;
 });
 
 interface RetryableRequest extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-type QueueEntry = { resolve: (token: string) => void; reject: (err: unknown) => void };
+interface QueueEntry {
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}
 
 let isRefreshing = false;
 let pendingQueue: QueueEntry[] = [];
 
-const processQueue = (error: unknown, token: string | null = null) => {
-  pendingQueue.forEach(({ resolve, reject }) => {
-    if (error) {
-      reject(error);
-    } else if (token) {
-      resolve(token);
-    }
-  });
+const flushQueue = (error: unknown, token: string | null) => {
+  pendingQueue.forEach(({ resolve, reject }) => (token ? resolve(token) : reject(error)));
   pendingQueue = [];
 };
 
+const retryWithToken = (request: RetryableRequest, token: string) => {
+  request.headers.Authorization = `Bearer ${token}`;
+  return api(request);
+};
+
+const refreshAccessToken = async (): Promise<string> => {
+  const { data } = await axios.post<{ accessToken: string }>(
+    `${config.apiBaseUrl}/api/refreshtoken`,
+    {},
+    { withCredentials: true },
+  );
+  return data.accessToken;
+};
+
 api.interceptors.response.use(
-  (response: AxiosResponse) => response,
+  (response) => response,
   async (error) => {
-    const originalRequest = error.config as RetryableRequest;
+    const originalRequest = error.config as RetryableRequest | undefined;
 
-    if (error.response?.status === 403 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          pendingQueue.push({
-            resolve: (token) => {
-              originalRequest.headers.Authorization = `Bearer ${token}`;
-              resolve(api(originalRequest));
-            },
-            reject,
-          });
-        });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const response = await axios.post(
-          `${API_BASE_URL}/api/refreshtoken`,
-          {},
-          { withCredentials: true },
-        );
-        const newToken: string = response.data.accessToken;
-
-        Cookies.set(ACCESS_TOKEN_KEY, newToken, { expires: 1, sameSite: 'Lax' });
-        api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-
-        processQueue(null, newToken);
-        return api(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        Cookies.remove(ACCESS_TOKEN_KEY);
-        Cookies.remove('username');
-        Cookies.remove('userId');
-        Cookies.remove('avatarId');
-        Cookies.remove('level');
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+    if (error.response?.status !== EXPIRED_TOKEN_STATUS || !originalRequest || originalRequest._retry) {
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        pendingQueue.push({
+          resolve: (token) => resolve(retryWithToken(originalRequest, token)),
+          reject,
+        });
+      });
+    }
+
+    originalRequest._retry = true;
+    isRefreshing = true;
+
+    try {
+      const token = await refreshAccessToken();
+      setAccessToken(token);
+      flushQueue(null, token);
+      return retryWithToken(originalRequest, token);
+    } catch (refreshError) {
+      flushQueue(refreshError, null);
+      clearSession();
+      window.location.href = ROUTES.home;
+      return Promise.reject(refreshError);
+    } finally {
+      isRefreshing = false;
+    }
   },
 );
-
-export default api;

@@ -1,96 +1,70 @@
+import { AppError } from "../errors/AppError.js";
+import { messages } from "../locale/pt-BR.js";
+import { LevelCompletedAttributes, LevelCompletedInstance } from "../model/levelCompletedModel.js";
 import { levelCompletedRepository } from "../repository/levelCompletedRepository.js";
-import { LevelCompletedInstance } from "../model/levelCompletedModel.js";
-import { aiEvaluationService, ChallengeContext } from "./aiEvaluationService.js";
+import { EvaluateLevelInput, SaveLevelInput, UpdateLevelInput } from "../schema/levelSchemas.js";
+import { aiEvaluationService } from "./aiEvaluationService.js";
 
-export class LevelCompletedService {
-  async saveLevel(data: {
-    idUser: number;
-    level: number;
-    userSolution: string;
-  }): Promise<LevelCompletedInstance> {
-    if (!data.idUser || data.level === undefined || !data.userSolution) {
-      throw new Error("MISSING_FIELDS");
-    }
+type LevelResult = Pick<LevelCompletedAttributes, "userSolution"> &
+  Partial<Pick<LevelCompletedAttributes, "quality" | "evaluation">>;
 
-    const existing = await levelCompletedRepository.findByUserAndLevel(data.idUser, data.level);
+const upsert = async (idUser: number, level: number, result: LevelResult): Promise<LevelCompletedInstance> => {
+  const existing = await levelCompletedRepository.findByUserAndLevel(idUser, level);
 
-    if (existing) {
-      return await levelCompletedRepository.update(existing, { userSolution: data.userSolution });
-    }
-
-    return await levelCompletedRepository.create(data);
+  if (existing) {
+    return levelCompletedRepository.update(existing, result);
   }
 
-  async evaluateAndSaveLevel(data: {
-    idUser: number;
-    level: number;
-    userSolution: string;
-    challenge: ChallengeContext;
-  }): Promise<LevelCompletedInstance> {
-    if (!data.idUser || data.level === undefined || !data.userSolution || !data.challenge) {
-      throw new Error("MISSING_FIELDS");
-    }
+  return levelCompletedRepository.create({ idUser, level, ...result });
+};
 
-    const { quality, evaluation } = await aiEvaluationService.evaluate(
-      data.challenge,
-      data.userSolution
-    );
+const findOwnedOrFail = async (id: number, userId: number): Promise<LevelCompletedInstance> => {
+  const record = await levelCompletedRepository.findById(id);
 
-    const existing = await levelCompletedRepository.findByUserAndLevel(data.idUser, data.level);
-
-    if (existing) {
-      return await levelCompletedRepository.update(existing, {
-        userSolution: data.userSolution,
-        quality,
-        evaluation,
-      });
-    }
-
-    return await levelCompletedRepository.create({
-      idUser: data.idUser,
-      level: data.level,
-      userSolution: data.userSolution,
-      quality,
-      evaluation,
-    });
+  if (!record) {
+    throw new AppError(404, messages.level.notFound);
+  }
+  if (record.idUser !== userId) {
+    throw new AppError(403, messages.auth.forbidden);
   }
 
-  async getLevelsByUser(idUser: number): Promise<LevelCompletedInstance[]> {
-    return await levelCompletedRepository.findByUser(idUser);
-  }
+  return record;
+};
 
-  async getLevelByUserAndLevel(
-    idUser: number,
-    level: number
+export const levelCompletedService = {
+  saveLevel(userId: number, { level, userSolution }: SaveLevelInput): Promise<LevelCompletedInstance> {
+    return upsert(userId, level, { userSolution });
+  },
+
+  async evaluateAndSaveLevel(
+    userId: number,
+    { level, userSolution, challenge }: EvaluateLevelInput,
   ): Promise<LevelCompletedInstance> {
-    const record = await levelCompletedRepository.findByUserAndLevel(idUser, level);
+    const { quality, evaluation } = await aiEvaluationService.evaluate(challenge, userSolution);
+    return upsert(userId, level, { userSolution, quality, evaluation });
+  },
+
+  getLevelsByUser(userId: number): Promise<LevelCompletedInstance[]> {
+    return levelCompletedRepository.findByUser(userId);
+  },
+
+  async getLevelByUserAndLevel(userId: number, level: number): Promise<LevelCompletedInstance> {
+    const record = await levelCompletedRepository.findByUserAndLevel(userId, level);
 
     if (!record) {
-      throw new Error("LEVEL_NOT_FOUND");
+      throw new AppError(404, messages.level.notFoundForUser);
     }
 
     return record;
-  }
+  },
 
-  async updateLevel(id: number, data: Partial<{ userSolution: string }>): Promise<LevelCompletedInstance> {
-    const record = await levelCompletedRepository.findById(id);
+  async updateLevel(id: number, userId: number, data: UpdateLevelInput): Promise<LevelCompletedInstance> {
+    const record = await findOwnedOrFail(id, userId);
+    return levelCompletedRepository.update(record, data);
+  },
 
-    if (!record) {
-      throw new Error("LEVEL_COMPLETED_NOT_FOUND");
-    }
-
-    return await levelCompletedRepository.update(record, data);
-  }
-
-  async deleteLevel(id: number): Promise<void> {
-    const record = await levelCompletedRepository.findById(id);
-
-    if (!record) {
-      throw new Error("LEVEL_COMPLETED_NOT_FOUND");
-    }
-
-    await levelCompletedRepository.delete(id);
-  }
-}
-
-export const levelCompletedService = new LevelCompletedService();
+  async deleteLevel(id: number, userId: number): Promise<void> {
+    const record = await findOwnedOrFail(id, userId);
+    await levelCompletedRepository.delete(record);
+  },
+};

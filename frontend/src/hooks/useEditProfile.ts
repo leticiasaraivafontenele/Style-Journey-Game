@@ -1,111 +1,84 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useEffect, useState } from 'react';
+import { messages } from '../locale/pt-BR';
 import { userService } from '../services/userService';
-import { flashMessenger } from '../utils/flashMessenger';
-import { editProfileStrings } from '../strings/pt-br/editProfile';
+import type { UpdateUserPayload } from '../types/api';
+import { getErrorMessage } from '../utils/errors';
+import { useAuth } from './useAuth';
+import { useToast } from './useToast';
 
-interface UseEditProfileReturn {
+export interface EditProfileFormValues {
   username: string;
   email: string;
   password: string;
   avatarId: number;
-  error: string | null;
-  isLoading: boolean;
-  isFetching: boolean;
-  setUsername: (value: string) => void;
-  setEmail: (value: string) => void;
-  setPassword: (value: string) => void;
-  setAvatarId: (value: number) => void;
-  handleUpdate: () => Promise<boolean>;
-  handleDelete: () => Promise<boolean>;
 }
 
-export const useEditProfile = (): UseEditProfileReturn => {
-  const { userId, avatarId: currentAvatarId, updateProfile, logout } = useAuth();
+export const useEditProfile = () => {
+  const { userId, avatarId: currentAvatarId, updateProfile } = useAuth();
+  const { addToast } = useToast();
 
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [avatarId, setAvatarId] = useState(currentAvatarId);
+  const [values, setValues] = useState<EditProfileFormValues>({
+    username: '',
+    email: '',
+    password: '',
+    avatarId: currentAvatarId,
+  });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(true);
+  const [isFetching, setIsFetching] = useState(userId !== null);
 
   useEffect(() => {
-    if (!userId) {
-      setIsFetching(false);
-      return;
-    }
-    const fetchUser = async () => {
-      try {
-        const user = await userService.getUser(userId);
-        setUsername(user.username);
-        setEmail(user.email);
-        setAvatarId(user.avatarId);
-      } catch {
-        setError(editProfileStrings.errorLoading);
-      } finally {
-        setIsFetching(false);
-      }
+    if (userId === null) return;
+
+    let active = true;
+    userService
+      .getUser(userId)
+      .then((user) => {
+        if (active) setValues((prev) => ({ ...prev, username: user.username, email: user.email, avatarId: user.avatarId }));
+      })
+      .catch(() => {
+        if (active) setError(messages.errors.fetchUser);
+      })
+      .finally(() => {
+        if (active) setIsFetching(false);
+      });
+
+    return () => {
+      active = false;
     };
-    fetchUser();
   }, [userId]);
 
+  const setField = <K extends keyof EditProfileFormValues>(field: K, value: EditProfileFormValues[K]) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  };
+
   const handleUpdate = async (): Promise<boolean> => {
-    if (!userId) return false;
+    if (userId === null) return false;
     setError(null);
 
+    const { username, email, password, avatarId } = values;
     if (!username) {
-      setError(editProfileStrings.errorUsernameRequired);
+      setError(messages.profile.usernameRequired);
       return false;
     }
 
+    const payload: UpdateUserPayload = { username, avatarId };
+    if (email) payload.email = email;
+    if (password) payload.password = password;
+
     setIsLoading(true);
     try {
-      const payload: Record<string, string | number> = { username, avatarId };
-      if (email) payload.email = email;
-      if (password) payload.password = password;
-
       const updated = await userService.updateUser(userId, payload);
-      updateProfile(updated.username, updated.avatarId, updated.level);
-      flashMessenger('success', editProfileStrings.successUpdate);
+      updateProfile({ username: updated.username, avatarId: updated.avatarId, level: updated.level });
+      addToast('success', messages.profile.updated);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : editProfileStrings.errorUpdate);
+      setError(getErrorMessage(err, messages.errors.updateUser));
       return false;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDelete = async (): Promise<boolean> => {
-    if (!userId) return false;
-    setIsLoading(true);
-    try {
-      await userService.deleteUser(userId);
-      await logout();
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : editProfileStrings.errorDelete);
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return {
-    username,
-    email,
-    password,
-    avatarId,
-    error,
-    isLoading,
-    isFetching,
-    setUsername,
-    setEmail,
-    setPassword,
-    setAvatarId,
-    handleUpdate,
-    handleDelete,
-  };
+  return { values, error, isLoading, isFetching, setField, handleUpdate };
 };
