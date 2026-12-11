@@ -1,13 +1,8 @@
-import { mapModule1Image } from '../assets';
-import { messages } from '../locale/pt-BR';
-import { module1Phases } from '../phases/module1';
-import type { GameModule } from '../types/phase';
+import { MODULE_1 } from '../phases/module1';
+import type { GameModule } from '../phases/types';
 
-export const MODULE_1: GameModule = {
-  id: 1,
-  title: messages.map.modules.selectors,
-  image: mapModule1Image,
-  phases: module1Phases,
-};
+export { MODULE_1 };
 
 export const MODULES: GameModule[] = [MODULE_1];
+
+export const findModule = (moduleId: number): GameModule | undefined => MODULES.find((m) => m.id === moduleId);

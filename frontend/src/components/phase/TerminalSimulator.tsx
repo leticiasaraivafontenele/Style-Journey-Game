@@ -1,29 +1,16 @@
+import type { TerminalCode } from '../../phases/terminal';
 import { cn } from '../../utils/styles';
-import FormattedText from '../ui/FormattedText';
 
 interface TerminalSimulatorProps {
   title: string;
-  before?: string;
-  after?: string;
+  code: TerminalCode | string;
   value?: string;
   onChange?: (value: string) => void;
   inputClassName?: string;
 }
 
-const splitFirstLine = (text?: string): [string, string] => {
-  const [first = '', ...rest] = text ? text.split(/\/n|\n/) : [];
-  return [first, rest.join('\n')];
-};
-
-export default function TerminalSimulator({
-  title,
-  before,
-  after,
-  value = '',
-  onChange,
-  inputClassName,
-}: TerminalSimulatorProps) {
-  const [firstAfterLine, remainingAfterLines] = splitFirstLine(after);
+export default function TerminalSimulator({ title, code, value = '', onChange, inputClassName }: TerminalSimulatorProps) {
+  const { before, after, hasInput } = typeof code === 'string' ? { before: code, after: '', hasInput: false } : code;
 
   return (
     <div className="rounded-md overflow-hidden shadow-lg font-mono w-full text-sm">
@@ -34,40 +21,23 @@ export default function TerminalSimulator({
         <span className="ml-2 text-gray-200 tracking-wide">{title}</span>
       </div>
 
-      <div className="bg-red-950 text-white px-5 py-2 min-h-24 flex flex-col gap-1">
-        {before && (
-          <p className="leading-5 whitespace-pre-wrap">
-            <FormattedText text={before} />
-          </p>
+      <pre className="bg-red-950 text-white px-5 py-2 min-h-24 leading-5 whitespace-pre-wrap font-mono">
+        {before}
+        {hasInput && (
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange?.(e.target.value)}
+            readOnly={!onChange}
+            className={cn('bg-transparent border border-white rounded-sm text-white h-4 min-w-10', inputClassName)}
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            aria-label={title}
+          />
         )}
-
-        {onChange && (
-          <>
-            <div className="flex">
-              <input
-                type="text"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className={cn('bg-transparent border border-white rounded-sm text-white h-4 min-w-10', inputClassName)}
-                spellCheck={false}
-                autoComplete="off"
-                autoCorrect="off"
-                aria-label={title}
-              />
-              {firstAfterLine && (
-                <span className="text-white leading-5">
-                  <FormattedText text={firstAfterLine} />
-                </span>
-              )}
-            </div>
-            {remainingAfterLines && (
-              <p className="leading-5 whitespace-pre-wrap">
-                <FormattedText text={remainingAfterLines} />
-              </p>
-            )}
-          </>
-        )}
-      </div>
+        {after}
+      </pre>
     </div>
   );
 }
