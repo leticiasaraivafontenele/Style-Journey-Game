@@ -98,6 +98,8 @@ export const messages = {
   phase: {
     label: "Fase {id}",
     objective: "Objetivo:",
+    docHelp: "Se precisar de ajuda acesse a documentação oficial:",
+    docButton: "Documentação",
     viewEvaluation: "Ver avaliação",
     correct: "Correto! Veja a avaliação da sua solução.",
     incorrect: "Não foi dessa vez. Tente novamente!",

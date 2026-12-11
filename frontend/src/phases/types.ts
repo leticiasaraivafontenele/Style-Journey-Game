@@ -12,6 +12,7 @@ export interface PhaseDefinition<TBoard> {
   concept: string;
   description: ReactNode;
   instructions: ReactNode;
+  docUrl: string;
   terminal: TerminalCode;
   solution: string;
   board: TBoard;

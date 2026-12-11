@@ -101,7 +101,20 @@ export default function PhaseBase({
             </div>
 
             <div className="flex flex-col gap-2 text-sm">
-              <div className="flex flex-col gap-1">{phase.description}</div>
+              <div className="flex flex-col gap-1">
+                {phase.description}
+                <p className='mt-2 text-xs'>
+                  {messages.phase.docHelp}{' '}
+                  <a
+                    href={phase.docUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-bold rounded-sm px-2 py-0.5 transition-colors duration-200"
+                  >
+                    {messages.phase.docButton}
+                  </a>
+                </p>
+              </div>
               <div>
                 <span className="font-semibold">{messages.phase.objective}</span> {phase.instructions}
               </div>

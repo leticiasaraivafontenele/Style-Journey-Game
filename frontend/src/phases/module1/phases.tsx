@@ -29,7 +29,7 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
           determinado nome de tag.
         </p>
         <p>
-          Por exemplo, escrever <HighlightedText>poção</HighlightedText> seleciona todos os elementos <TagText>poção</TagText>{' '}
+          Por exemplo, escrever <HighlightedText>A</HighlightedText> seleciona todos os elementos <TagText>A</TagText>{' '}
           presentes no documento, independentemente de onde estejam.
         </p>
       </>
@@ -45,6 +45,7 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
       }
     `,
     solution: 'poção',
+    docUrl: 'https://developer.mozilla.org/pt-BR/docs/Web/CSS/Type_selectors',
     board: STUDY_ROOM,
   },
   {
@@ -61,8 +62,9 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
           Para usar, coloque um ponto (<HighlightedText>.</HighlightedText>) antes do nome da classe.
         </p>
         <p>
-          Por exemplo, <HighlightedText>.azul</HighlightedText> seleciona todos os elementos que possuem class="azul".
+          Por exemplo, <HighlightedText>.colorido</HighlightedText> seleciona todos os elementos que possuem class="colorido".
         </p>
+        <p>Elementos diferentes podem compartilhar a mesma classe, assim obtendo estilos compartilhados.</p>
       </>
     ),
     instructions: (
@@ -76,6 +78,7 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
       }
     `,
     solution: '.azul',
+    docUrl: 'https://developer.mozilla.org/pt-BR/docs/Web/CSS/Class_selectors',
     board: STUDY_ROOM,
   },
   {
@@ -94,7 +97,7 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
         <p>
           Por exemplo, <HighlightedText>#alta</HighlightedText> seleciona o elemento com id="alta".
         </p>
-        <p>IDs são únicos: cada ID deve aparecer apenas uma vez por página.</p>
+        <p>IDs são únicos: cada ID deve aparecer apenas uma vez por página em um elemento específico.</p>
       </>
     ),
     instructions: (
@@ -104,10 +107,11 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
     ),
     terminal: terminal`
       ${INPUT} {
-        border: 2px solid gold;
+        seu-estilo: aqui;
       }
     `,
     solution: '#alta',
+    docUrl: 'https://developer.mozilla.org/pt-BR/docs/Web/CSS/ID_selectors',
     board: STUDY_ROOM,
   },
   {
@@ -124,24 +128,20 @@ export const module1Phases: PhaseDefinition<PotionBoard>[] = [
           Para usar, separe dois seletores com um espaço: <HighlightedText>A B</HighlightedText> seleciona todos os{' '}
           <HighlightedText>B</HighlightedText> que estão dentro de algum <HighlightedText>A</HighlightedText>.
         </p>
-        <p>
-          Por exemplo, <HighlightedText>#alta poção</HighlightedText> seleciona apenas as <TagText>poção</TagText> que estão
-          dentro do elemento com id="alta".
-        </p>
       </>
     ),
     instructions: (
       <>
-        Selecione apenas as <TagText>poção</TagText> que estão dentro da <TagText>prateleira</TagText> com id{' '}
-        <HighlightedText>alta</HighlightedText>.
+        Selecione apenas as <TagText>poção</TagText> que estão dentro da alguma <TagText>prateleira</TagText>.
       </>
     ),
     terminal: terminal`
       ${INPUT} {
-        color: gold;
+        seu-estilo: aqui;
       }
     `,
-    solution: '#alta poção',
+    solution: 'prateleira poção',
+    docUrl: 'https://developer.mozilla.org/pt-BR/docs/Web/CSS/Descendant_combinator',
     board: STUDY_ROOM,
   },
 ];
