@@ -1,14 +1,11 @@
-import './App.css'
+import ToastContainer from './components/ToastContainer';
+import AppRoutes from './routes/AppRoutes';
 
-function App() {
-
+export default function App() {
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
-      <h1 className="text-5xl text-pink-500 font-bold">
-        Tailwind v4 funcionando 🚀
-      </h1>
+    <div className="app">
+      <AppRoutes />
+      <ToastContainer />
     </div>
-  )
+  );
 }
-
-export default App
