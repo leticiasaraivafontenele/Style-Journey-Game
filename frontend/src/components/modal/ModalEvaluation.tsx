@@ -22,7 +22,7 @@ export default function ModalEvaluation({ open, quality, evaluation, onClose }: 
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed z-201 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-16 pt-16 pb-8 rounded-xl min-w-[380px] max-w-[460px] min-h-[300px] flex flex-col items-center gap-4"
+        className="fixed z-201 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-16 pt-20 rounded-xl w-120 h-120 flex flex-col items-center justify-center gap-4"
         style={bgImage(wood3Image)}
       >
         <h3 className="text-xl font-start font-bold text-white drop-shadow">{messages.evaluation.title}</h3>
@@ -32,7 +32,7 @@ export default function ModalEvaluation({ open, quality, evaluation, onClose }: 
         </div>
 
         {evaluation && (
-          <p className="text-base font-medium text-black text-center bg-yellow-700/30 rounded-md p-3">{evaluation}</p>
+          <p className="text-base font-medium text-black text-center bg-orange-900/30 rounded-md p-3">{evaluation}</p>
         )}
 
         <Button size="sm" className="px-6" onClick={onClose}>

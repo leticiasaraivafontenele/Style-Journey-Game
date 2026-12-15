@@ -108,7 +108,7 @@ export default function PotionScene({ board, tree, solution, answer, result }: P
         ))}
       </div>
 
-      <div className="absolute bottom-6 right-6 w-72">
+      <div className="absolute bottom-6 right-6 w-[35%]">
         <TerminalSimulator title="html" code={html} />
       </div>
     </>

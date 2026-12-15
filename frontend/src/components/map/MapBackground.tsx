@@ -33,6 +33,7 @@ export default function MapBackground() {
                 key={phase.id}
                 phase={phase}
                 index={phaseIndex}
+                total={module.phases.length}
                 moduleId={module.id}
                 userLevel={level}
                 avatarImage={avatarImage}

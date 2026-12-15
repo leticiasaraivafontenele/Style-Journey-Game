@@ -16,18 +16,18 @@ export default function AvatarPlate({ username, avatarId, level, onSettingsClick
   return (
     <>
       <div
-        className="fixed z-50 top-4 left-4 flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg min-w-[200px] min-h-[110px]"
+        className="fixed z-50 top-4 left-4 flex items-center px-3 py-2 rounded-xl shadow-lg min-w-65 min-h-35"
         style={bgImage(wood1Image)}
       >
-        {avatarImage && <img src={avatarImage} alt={messages.common.avatarAlt} className="w-16 h-16 object-contain" />}
-        <div className="flex flex-col bg-yellow-600/20 p-3 rounded-md">
+        {avatarImage && <img src={avatarImage} alt={messages.common.avatarAlt} className="w-14 h-20 object-contain" />}
+        <div className="flex flex-col bg-yellow-600/20 p-3 gap-1 rounded-md">
           {username && (
-            <span className="text-black font-start font-bold text-base leading-tight drop-shadow-sm max-w-30 truncate">
+            <span className="text-black font-start font-bold text-sm leading-tight drop-shadow-sm max-w-40 truncate">
               {username}
             </span>
           )}
-          <span className="text-black font-start font-black text-xl leading-tight drop-shadow-sm max-w-30 truncate">
-            {messages.map.hud.levelPrefix} {level}
+          <span className="text-black font-start font-black text-lg leading-tight drop-shadow-sm max-w-40 truncate">
+            {messages.map.hud.levelPrefix}{level}
           </span>
         </div>
       </div>
