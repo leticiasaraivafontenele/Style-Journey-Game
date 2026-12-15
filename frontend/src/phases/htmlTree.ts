@@ -3,13 +3,19 @@ export interface HtmlNode {
   tag: string;
   id?: string;
   class?: string;
+  attrs?: Record<string, string>;
   children: HtmlNode[];
 }
 
 const INDENT = '  ';
 
-const openTag = ({ tag, id, class: className }: HtmlNode): string =>
-  `<${tag}${id ? ` id="${id}"` : ''}${className ? ` class="${className}"` : ''}>`;
+const attributesOf = ({ id, class: className, attrs }: HtmlNode): [string, string][] =>
+  Object.entries({ id, class: className, ...attrs }).filter((entry): entry is [string, string] => Boolean(entry[1]));
+
+const openTag = (node: HtmlNode): string =>
+  `<${node.tag}${attributesOf(node)
+    .map(([name, value]) => ` ${name}="${value}"`)
+    .join('')}>`;
 
 export function renderHtml(node: HtmlNode, depth = 0): string {
   const pad = INDENT.repeat(depth);
@@ -36,8 +42,7 @@ function buildDom(tree: HtmlNode): BuiltDom {
   const keys = new Map<Element, string>();
   const create = (node: HtmlNode): Element => {
     const el = document.createElement(node.tag);
-    if (node.id) el.setAttribute('id', node.id);
-    if (node.class) el.setAttribute('class', node.class);
+    for (const [name, value] of attributesOf(node)) el.setAttribute(name, value);
     keys.set(el, node.key);
     el.append(...node.children.map(create));
     return el;

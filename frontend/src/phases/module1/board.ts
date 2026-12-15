@@ -14,14 +14,21 @@ export type PotionSprite = (typeof POTION)[keyof typeof POTION];
 export interface HtmlAttrs {
   id?: string;
   class?: string;
+  attrs?: Record<string, string>;
 }
 
 export interface Potion extends HtmlAttrs {
   sprite: PotionSprite;
 }
 
-export interface Furniture extends HtmlAttrs {
+export interface Box extends HtmlAttrs {
   items: Potion[];
+}
+
+export type ShelfItem = Potion | Box;
+
+export interface Furniture extends HtmlAttrs {
+  items: ShelfItem[];
 }
 
 export interface PotionBoard {
@@ -42,25 +49,38 @@ const FURNITURE_TAG: Record<FurnitureSlot, string> = {
 
 export const ROOM_TAG = 'escritório';
 export const POTION_TAG = 'poção';
+export const BOX_TAG = 'caixa';
 
-export const potionKey = (slot: FurnitureSlot, index: number): string => `${slot}.${index}`;
+export const isBox = (item: ShelfItem): item is Box => 'items' in item;
+
+export const childKey = (parentKey: string, index: number): string => `${parentKey}.${index}`;
+
+const htmlAttrs = ({ id, class: className, attrs }: HtmlAttrs) => ({ id, class: className, attrs });
+
+const potionNode = (potion: Potion, key: string): HtmlNode => ({
+  key,
+  tag: POTION_TAG,
+  ...htmlAttrs(potion),
+  children: [],
+});
+
+const itemNode = (item: ShelfItem, key: string): HtmlNode =>
+  isBox(item)
+    ? {
+        key,
+        tag: BOX_TAG,
+        ...htmlAttrs(item),
+        children: item.items.map((potion, index) => potionNode(potion, childKey(key, index))),
+      }
+    : potionNode(item, key);
 
 export const potionBoardToTree = (board: PotionBoard): HtmlNode => ({
   key: 'room',
   tag: ROOM_TAG,
-  children: FURNITURE_SLOTS.map((slot) => {
-    const { items, ...attrs } = board[slot];
-    return {
-      key: slot,
-      tag: FURNITURE_TAG[slot],
-      ...attrs,
-      children: items.map((potion, index) => ({
-        key: potionKey(slot, index),
-        tag: POTION_TAG,
-        id: potion.id,
-        class: potion.class,
-        children: [],
-      })),
-    };
-  }),
+  children: FURNITURE_SLOTS.map((slot) => ({
+    key: slot,
+    tag: FURNITURE_TAG[slot],
+    ...htmlAttrs(board[slot]),
+    children: board[slot].items.map((item, index) => itemNode(item, childKey(slot, index))),
+  })),
 });
