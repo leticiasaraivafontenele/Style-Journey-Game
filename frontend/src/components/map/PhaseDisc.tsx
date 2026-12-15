@@ -10,15 +10,24 @@ import { getPhaseStatus } from './phaseStatus';
 interface PhaseDiscProps {
   phase: PhaseDefinition<unknown>;
   index: number;
+  total: number;
   moduleId: number;
   userLevel: number;
   avatarImage?: string;
   quality: number | null;
 }
 
-export default function PhaseDisc({ phase, index, moduleId, userLevel, avatarImage, quality }: PhaseDiscProps) {
+export default function PhaseDisc({
+  phase,
+  index,
+  total,
+  moduleId,
+  userLevel,
+  avatarImage,
+  quality,
+}: PhaseDiscProps) {
   const navigate = useNavigate();
-  const { top, left } = getDiscPosition(index);
+  const { top, left } = getDiscPosition(index, total);
   const { discImage, textColor, canAccess, showStars, showAvatar } = getPhaseStatus(phase.id, userLevel);
 
   return (

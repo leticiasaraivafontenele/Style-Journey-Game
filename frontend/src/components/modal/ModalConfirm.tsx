@@ -33,15 +33,15 @@ export default function ModalConfirm({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed z-201 top-4 right-4 px-20 pt-17 pb-8 rounded-xl min-w-[350px] min-h-[320px] max-w-80 flex flex-col justify-around items-start gap-1"
+        className="fixed z-201 top-4 right-4 px-20 pt-17 pb-8 rounded-xl w-80 h-80 flex flex-col justify-around items-start gap-1"
         style={bgImage(wood3Image)}
       >
-        <div className="bg-yellow-700/30 rounded-md p-1">
+        <div className="bg-orange-900/20 rounded-md p-1">
           <h3 className="text-xl font-start font-bold text-black mb-1">{title}</h3>
           <p className="text-base font-medium text-black mb-4">{message}</p>
         </div>
 
-        <div className="flex gap-3 justify-end self-end">
+        <div className="flex gap-3 justify-center self-center">
           <Button size="sm" onClick={onCancel} disabled={isLoading}>
             {cancelLabel}
           </Button>
