@@ -1,5 +1,5 @@
 const PATH_POINTS: ReadonlyArray<readonly [number, number]> = [
-  [6.5, 50],
+  [6.5, 44],
   [13, 45],
   [19.5, 47],
   [26, 54],

@@ -61,14 +61,14 @@ export const messages = {
     play: "Jogar",
     moduleImageAlt: "mapa módulo {id}",
     modules: {
-      selectors: "Módulo 1 - Seletores",
-      colorsAndTypography: "Módulo 2 - Cores e Tipografia",
+      selectors: "Módulo 1 - O Mago dos Seletores",
+      colorsAndTypography: "Módulo 2 - Estilos de Texto Elficos",
     },
     moduleIntros: {
       selectors: {
         title: "A Magia dos Seletores",
         description:
-          "Parece que o mago esta com dificuldade de organizar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as coisas que você quer estilizar no mundo da web.",
+          "Parece que o mago esta com dificuldade de encontrar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as extamente que você quer estilizar no mundo da web.",
       },
     },
     hud: {
