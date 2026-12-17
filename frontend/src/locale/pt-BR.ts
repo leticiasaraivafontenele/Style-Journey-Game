@@ -70,6 +70,11 @@ export const messages = {
         description:
           "Parece que o mago esta com dificuldade de encontrar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as extamente que você quer estilizar no mundo da web.",
       },
+      colorsAndTypography: {
+        title: "A Escrita dos Elfos",
+        description:
+          "Os elfos guardam sua história em pergaminhos, mas os textos perderam a beleza com o tempo. Ajude-os com a magia dos estilos de texto, uma forma de mudar as cores, as fontes e a aparência das palavras.",
+      },
     },
     hud: {
       levelPrefix: "LV:",
@@ -107,6 +112,9 @@ export const messages = {
     correct: "Correto! Veja a avaliação da sua solução.",
     incorrect: "Não foi dessa vez. Tente novamente!",
     incorrectSelector: "Não foi dessa vez. Tente um seletor diferente!",
+    invalidDeclaration: "Declaração inválida. Confira o formato propriedade: valor;",
+    incorrectProperty: "Essa não é a propriedade desta fase.",
+    incorrectValue: "Propriedade certa! Agora confira o valor.",
     evaluate: "Avaliar",
     evaluating: "Avaliando...",
     next: "Próxima Fase",

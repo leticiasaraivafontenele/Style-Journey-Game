@@ -19,6 +19,7 @@ export { default as baseGreenImage } from './bases/baseGreen.png';
 export { default as baseOrangeImage } from './bases/baseOrange.png';
 
 export { default as mapModule1Image } from './maps/mapModule1.png';
+export { default as mapModule2Image } from './maps/mapModule2.png';
 
 export { default as stickImage } from './woods/stick.png';
 export { default as wood1Image } from './woods/wood1.png';

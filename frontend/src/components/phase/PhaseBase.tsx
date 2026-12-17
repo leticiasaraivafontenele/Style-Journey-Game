@@ -29,7 +29,7 @@ interface PhaseBaseProps {
   nextPhasePath: string;
   terminalTitle?: string;
   challengeHtml?: string;
-  incorrectMessage?: string;
+  incorrectMessage?: string | ((answer: string) => string);
   intro?: ModuleIntro;
   scene: (props: SceneProps) => ReactNode;
 }
@@ -65,6 +65,8 @@ export default function PhaseBase({
   });
 
   const isCorrect = attempt.result === 'correct';
+  const incorrectText =
+    typeof incorrectMessage === 'function' ? incorrectMessage(attempt.answer) : incorrectMessage;
 
   return (
     <div className="relative min-h-screen w-full flex overflow-hidden" style={bgImage(background)}>
@@ -135,7 +137,7 @@ export default function PhaseBase({
             />
           </section>
 
-          <PhaseFeedback result={attempt.result} error={attempt.evaluationError} incorrectMessage={incorrectMessage} />
+          <PhaseFeedback result={attempt.result} error={attempt.evaluationError} incorrectMessage={incorrectText} />
 
           <section className="flex self-end gap-2 mr-5">
             {isCorrect ? (
