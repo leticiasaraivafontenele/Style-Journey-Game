@@ -1,10 +1,10 @@
-import { HighlightedText, TagText } from '../../components/phase/HighlightedText';
+import { HighlightedText } from '../../components/phase/HighlightedText';
 import { INPUT, terminal } from '../terminal';
 import type { PhaseDefinition } from '../types';
 import type { TextBoard } from './board';
 
 const DEFAULT_TERMINAL = terminal`
-  p {
+  pergaminho {
     ${INPUT}
   }
 `;
@@ -35,7 +35,8 @@ export const module2Phases: PhaseDefinition<TextBoard>[] = [
     ),
     instructions: (
       <>
-        Deixe o texto da tag <TagText>p</TagText> com a cor verde (<HighlightedText>green</HighlightedText>).
+        Deixe o texto do <HighlightedText>pergaminho</HighlightedText> com a cor verde (
+        <HighlightedText>green</HighlightedText>).
       </>
     ),
     terminal: DEFAULT_TERMINAL,
@@ -76,7 +77,7 @@ export const module2Phases: PhaseDefinition<TextBoard>[] = [
     ),
     instructions: (
       <>
-        Faça o texto da tag <TagText>p</TagText> parecer escrito à mão usando uma família genérica.
+        Faça o texto do <HighlightedText>pergaminho</HighlightedText> parecer escrito à mão usando uma família genérica.
       </>
     ),
     terminal: DEFAULT_TERMINAL,
@@ -109,7 +110,8 @@ export const module2Phases: PhaseDefinition<TextBoard>[] = [
     ),
     instructions: (
       <>
-        Use a fonte <HighlightedText>Georgia</HighlightedText> no texto da tag <TagText>p</TagText>, com a família genérica{' '}
+        Use a fonte <HighlightedText>Georgia</HighlightedText> no texto do{' '}
+        <HighlightedText>pergaminho</HighlightedText>, com a família genérica{' '}
         <HighlightedText>serif</HighlightedText> como reserva.
       </>
     ),

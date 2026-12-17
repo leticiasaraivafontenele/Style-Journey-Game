@@ -33,3 +33,8 @@ export { default as potionBlueImage } from './module1/potionBlue.png';
 export { default as potionRedTagImage } from './module1/potionRedTag.png';
 export { default as potionGreenTagImage } from './module1/potionGreenTag.png';
 export { default as potionBlueTagImage } from './module1/potionBlueTag.png';
+
+export { default as module2PhaseImage } from './module2/module2Phase.png';
+export { default as parchmentImage } from './module2/parchment.png';
+export { default as candleImage } from './module2/candle.png';
+export { default as quillImage } from './module2/quill.png';
