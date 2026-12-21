@@ -29,7 +29,7 @@ export default function TerminalSimulator({ title, code, value = '', onChange, i
             value={value}
             onChange={(e) => onChange?.(e.target.value)}
             readOnly={!onChange}
-            className={cn('bg-transparent border border-white rounded-sm text-white h-4 min-w-10', inputClassName)}
+            className={cn('bg-transparent border border-white rounded-sm text-white h-5.5 align-middle w-[38ch] max-w-[calc(100%-4ch)]', inputClassName)}
             spellCheck={false}
             autoComplete="off"
             autoCorrect="off"

@@ -3,6 +3,8 @@ import type { Validator } from '../types';
 
 const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui']);
 
+const COMPARED_AS_DECLARED = new Set(['font-style']);
+
 const SYNONYMS: Record<string, Record<string, string>> = {
   'list-style-type': { 'lower-alpha': 'lower-latin', 'upper-alpha': 'upper-latin' },
   'text-align': { start: 'left', end: 'right' },
@@ -37,7 +39,10 @@ const computeStyle = (css: string, properties: string[]): string[] => {
   document.body.append(host);
 
   const computed = getComputedStyle(probe);
-  const values = properties.map((property) => normalize(property, computed.getPropertyValue(property)));
+  const values = properties.map((property) => {
+    const source = COMPARED_AS_DECLARED.has(property) ? probe.style : computed;
+    return normalize(property, source.getPropertyValue(property));
+  });
   host.remove();
   return values;
 };

@@ -22,7 +22,7 @@ export default function Module2Phase({ phase, completedRecord, gameModule }: Mod
       completedRecord={completedRecord}
       intro={phase.id === gameModule.phases[0]?.id ? gameModule.intro : undefined}
       nextPhasePath={getNextPhasePath(gameModule, phase.id)}
-      scene={({ answer }) => <ParchmentScene baseStyle={phase.board.baseStyle} answer={answer} />}
+      scene={({ answer }) => <ParchmentScene {...phase.board} answer={answer} />}
     />
   );
 }

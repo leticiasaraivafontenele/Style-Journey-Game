@@ -2,18 +2,18 @@ import { useLayoutEffect, useRef } from 'react';
 import { candleImage, parchmentImage, quillImage } from '../../assets';
 import { messages } from '../../locale/pt-BR';
 import { cn } from '../../utils/styles';
+import type { TextBoard } from './board';
 
 const CURSIVE_KEYWORD = /(^|,\s*)cursive(?=\s*(?:,|$))/i;
 const CURSIVE_FONT = '"Dancing Script", cursive';
 
 const PIXEL_SHADOW = 'drop-shadow-[0.8cqw_0.8cqw_0_rgb(60_25_10/0.45)]';
 
-interface ParchmentSceneProps {
-  baseStyle: string;
+interface ParchmentSceneProps extends TextBoard {
   answer: string;
 }
 
-export default function ParchmentScene({ baseStyle, answer }: ParchmentSceneProps) {
+export default function ParchmentScene({ baseStyle, list: List, answer }: ParchmentSceneProps) {
   const textRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -31,7 +31,15 @@ export default function ParchmentScene({ baseStyle, answer }: ParchmentSceneProp
         <div className="absolute inset-x-[12%] inset-y-[16%] overflow-auto text-[3.2cqw] contain-paint [scrollbar-color:var(--color-amber-900)_transparent] [scrollbar-width:thin]">
           <div ref={textRef}>
             <h2 className="mb-[0.4em] text-[2.5em] leading-tight">{messages.phase.sampleTitle}</h2>
-            <p>{messages.phase.sampleText}</p>
+            {List ? (
+              <List className="flex flex-col gap-[0.6em] pl-[2.5em] text-[1.4em] [list-style:inherit]">
+                {messages.phase.sampleList.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </List>
+            ) : (
+              <p>{messages.phase.sampleText}</p>
+            )}
           </div>
         </div>
       </div>
