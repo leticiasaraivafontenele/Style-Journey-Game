@@ -16,6 +16,7 @@ import { bgImage } from '../../utils/styles';
 import ModalEvaluation from '../modal/ModalEvaluation';
 import ModalScroll from '../modal/ModalScroll';
 import Button from '../ui/Button';
+import FitToHeight from '../ui/FitToHeight';
 import PhaseFeedback from './PhaseFeedback';
 import StarRating from './StarRating';
 import TerminalSimulator from './TerminalSimulator';
@@ -69,32 +70,32 @@ export default function PhaseBase({
     typeof incorrectMessage === 'function' ? incorrectMessage(attempt.answer) : incorrectMessage;
 
   return (
-    <div className="relative min-h-screen w-full flex overflow-hidden" style={bgImage(background)}>
+    <div className="relative h-dvh w-full flex overflow-hidden" style={bgImage(background)}>
       <div
-        className="absolute top-0 -left-8 h-full w-[45%] bg-no-repeat bg-center"
+        className="absolute top-0 -left-[2.3vw] h-full w-[45%] bg-no-repeat bg-center"
         style={{ backgroundImage: `url(${paperImage})`, backgroundSize: '105% 107%' }}
       />
 
-      <div className="relative w-[65%] h-full flex flex-col justify-between min-h-screen">
-        <div className="flex flex-col">
-          <header className="flex w-full h-15 px-5 justify-between items-center">
-            <h1 className="text-sm font-start font-bold text-amber-900">{moduleTitle}</h1>
+      <div className="relative w-[39.4%] shrink-0 h-full flex flex-col">
+        <FitToHeight className="flex-1">
+          <header className="flex w-full min-h-15 px-5 gap-3 justify-between items-center">
+            <h1 className="min-w-0 text-sm leading-tight font-start font-bold text-amber-900">{moduleTitle}</h1>
             {isCorrect && (
               <button
                 type="button"
                 title={messages.phase.viewEvaluation}
                 onClick={attempt.openEvaluation}
-                className="shadow-lg bg-amber-900 rounded-sm px-2 py-1 cursor-pointer"
+                className="shrink-0 shadow-lg bg-amber-900 rounded-sm px-2 py-1 cursor-pointer"
               >
                 <StarRating rating={qualityToRating(attempt.quality)} />
               </button>
             )}
-            <span className="text-base bg-sky-800 font-semibold rounded-sm px-2 text-white uppercase tracking-widest">
+            <span className="shrink-0 whitespace-nowrap text-base bg-sky-800 font-semibold rounded-sm px-2 text-white uppercase tracking-widest">
               {format(messages.phase.label, { id: phase.id })}
             </span>
           </header>
 
-          <section className="flex flex-col gap-2 my-5 mr-10 ml-7">
+          <section className="flex flex-col gap-2 my-3 mr-10 ml-7">
             <div className="flex">
               <div className="overflow-hidden shrink-0">
                 <img src={getAvatarImage(avatarId)} alt={messages.common.avatarAlt} className="h-25" />
@@ -128,7 +129,7 @@ export default function PhaseBase({
             </div>
           </section>
 
-          <section className="p-5">
+          <section className="px-5 py-3">
             <TerminalSimulator
               title={terminalTitle}
               code={phase.terminal}
@@ -137,9 +138,11 @@ export default function PhaseBase({
             />
           </section>
 
-          <PhaseFeedback result={attempt.result} error={attempt.evaluationError} incorrectMessage={incorrectText} />
+          <div className="min-h-10.5">
+            <PhaseFeedback result={attempt.result} error={attempt.evaluationError} incorrectMessage={incorrectText} />
+          </div>
 
-          <section className="flex self-end gap-2 mr-5">
+          <section className="flex justify-end gap-2 mr-5">
             {isCorrect ? (
               <Button variant="success" size="lg" className="text-xs" onClick={() => navigate(nextPhasePath)}>
                 {messages.phase.next}
@@ -150,23 +153,23 @@ export default function PhaseBase({
               </Button>
             )}
           </section>
-        </div>
+        </FitToHeight>
 
-        <footer className="flex justify-between gap-2 mr-7 ml-3">
-          <img src={logoImage} alt={messages.common.logoAlt} className="h-17" />
+        <footer className="shrink-0 flex justify-between gap-2 mr-7 ml-3">
+          <img src={logoImage} alt={messages.common.logoAlt} className="h-[clamp(2.75rem,7.2dvh,10rem)]" />
           <button
             type="button"
             title={messages.phase.backToMap}
             aria-label={messages.phase.backToMap}
             onClick={() => navigate(ROUTES.map)}
-            className="text-amber-900 text-4xl cursor-pointer hover:text-amber-700 transition-colors duration-200"
+            className="text-amber-900 text-[clamp(2.25rem,3.8dvh,5rem)] cursor-pointer hover:text-amber-700 transition-colors duration-200"
           >
             <TiArrowBackOutline />
           </button>
         </footer>
       </div>
 
-      <div className="relative w-full flex flex-col h-full min-h-screen">
+      <div className="relative flex-1 min-w-0 h-full flex flex-col">
         {scene({ answer: attempt.answer, result: attempt.result })}
       </div>
 

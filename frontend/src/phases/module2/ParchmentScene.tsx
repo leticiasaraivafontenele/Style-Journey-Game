@@ -24,7 +24,7 @@ export default function ParchmentScene({ baseStyle, answer }: ParchmentSceneProp
   }, [baseStyle, answer]);
 
   return (
-    <div className="relative flex flex-1 items-center justify-center py-6 pl-16">
+    <div className="relative flex flex-1 items-center justify-center py-6 pl-[4.7vw]">
       <div className="@container relative mr-[min(18%,18vh)] aspect-78/90 w-[min(75%,74vh)]">
         <img src={parchmentImage} alt="" className={cn('absolute inset-0 h-full w-full', PIXEL_SHADOW)} />
         <img src={quillImage} alt="" className={cn('absolute top-[17%] -right-[24%] w-[25%]', PIXEL_SHADOW)} />
