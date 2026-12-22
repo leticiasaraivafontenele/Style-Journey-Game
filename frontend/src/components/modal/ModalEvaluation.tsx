@@ -22,7 +22,7 @@ export default function ModalEvaluation({ open, quality, evaluation, onClose }: 
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed z-201 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-16 pt-20 rounded-xl w-120 h-120 flex flex-col items-center justify-center gap-4"
+        className="fixed z-201 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-16 pt-20 rounded-xl w-120 h-120 flex flex-col items-center justify-center gap-4 [image-rendering:pixelated]"
         style={bgImage(wood3Image)}
       >
         <h3 className="text-xl font-start font-bold text-white drop-shadow">{messages.evaluation.title}</h3>

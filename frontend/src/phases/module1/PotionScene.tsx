@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
   potionBlueImage,
   potionBlueTagImage,
@@ -9,12 +9,13 @@ import {
   potionRedTagImage,
 } from '../../assets';
 import TerminalSimulator from '../../components/phase/TerminalSimulator';
+import FitToHeight from '../../components/ui/FitToHeight';
 import { cn } from '../../utils/styles';
 import { renderHtml, selectKeys } from '../htmlTree';
 import type { HtmlNode } from '../htmlTree';
 import type { PhaseResult, SceneProps } from '../types';
 import { FURNITURE_SLOTS, childKey, isBox } from './board';
-import type { PotionBoard, Potion, PotionSprite } from './board';
+import type { FurnitureSlot, PotionBoard, Potion, PotionSprite } from './board';
 import { parseHover } from './validateSelector';
 
 const POTION_IMAGES: Record<PotionSprite, string> = {
@@ -31,6 +32,23 @@ const RING_CLASSES: Record<PhaseResult, string> = {
   correct: 'ring-2 ring-green-500 shadow-green-500 shadow-xl/50',
   incorrect: 'ring-2 ring-red-500 shadow-red-500 shadow-xl/50',
 };
+
+const SLOT_BASELINE: Record<FurnitureSlot, number> = {
+  topShelf: 0.175,
+  bottomShelf: 0.4,
+  table: 0.66,
+};
+
+const SCENE_STYLE = {
+  '--bg-height': 'max(100dvh, 100vw * 935 / 1935)',
+  '--bg-top': '(100dvh - var(--bg-height)) / 2',
+  '--slot-height': `min(var(--bg-height) * 0.126, 7vw, var(--bg-top) + var(--bg-height) * ${SLOT_BASELINE.topShelf} - 1dvh)`,
+} as CSSProperties;
+
+const slotStyle = (slot: FurnitureSlot): CSSProperties => ({
+  height: 'calc(var(--slot-height))',
+  top: `calc(var(--bg-top) + var(--bg-height) * ${SLOT_BASELINE[slot]} - var(--slot-height))`,
+});
 
 const isHovered = (key: string, hoveredKey: string | null): boolean =>
   hoveredKey !== null && (hoveredKey === key || hoveredKey.startsWith(`${key}.`));
@@ -64,7 +82,7 @@ export default function PotionScene({ board, tree, solution, answer, result }: P
         className={cn('h-full w-full object-contain rounded-sm transition-all duration-300', ringFor(key))}
       />
       {potion.id && (
-        <span className="absolute left-1/2 top-[67%] -translate-x-1/2 -translate-y-1/2 max-w-[36%] truncate text-xs font-bold leading-none text-amber-950 pointer-events-none select-none">
+        <span className="absolute left-1/2 top-[67%] -translate-x-1/2 -translate-y-1/2 max-w-[36%] truncate text-[calc(var(--slot-height)*0.1)] font-bold leading-none text-amber-950 pointer-events-none select-none">
           {potion.id}
         </span>
       )}
@@ -74,7 +92,8 @@ export default function PotionScene({ board, tree, solution, answer, result }: P
   return (
     <>
       <div
-        className="h-[65vh] mt-3 ml-20 flex flex-col justify-between w-[60%]"
+        className="absolute inset-y-0 left-[5.5vw] w-[32vw]"
+        style={SCENE_STYLE}
         onMouseOver={trackHover}
         onMouseLeave={() => setHoveredKey(null)}
       >
@@ -83,9 +102,10 @@ export default function PotionScene({ board, tree, solution, answer, result }: P
             key={slot}
             data-key={slot}
             className={cn(
-              'h-30 w-full flex items-end gap-2 px-2 rounded-sm transition-all duration-300',
+              'absolute w-full flex items-end gap-2 px-2 rounded-sm transition-all duration-300',
               ringFor(slot),
             )}
+            style={slotStyle(slot)}
           >
             {board[slot].items.map((item, index) => {
               const key = childKey(slot, index);
@@ -108,9 +128,9 @@ export default function PotionScene({ board, tree, solution, answer, result }: P
         ))}
       </div>
 
-      <div className="absolute bottom-6 right-6 w-[35%]">
+      <FitToHeight className="absolute inset-y-[3dvh] right-[1.5vw] w-[20.6vw] justify-end">
         <TerminalSimulator title="html" code={html} />
-      </div>
+      </FitToHeight>
     </>
   );
 }

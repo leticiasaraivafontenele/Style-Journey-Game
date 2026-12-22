@@ -33,7 +33,7 @@ export default function ModalConfirm({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed z-201 top-4 right-4 px-20 pt-17 pb-8 rounded-xl w-80 h-80 flex flex-col justify-around items-start gap-1"
+        className="fixed z-201 top-4 right-4 px-20 pt-17 pb-8 rounded-xl w-80 h-80 flex flex-col justify-around items-start gap-1 [image-rendering:pixelated]"
         style={bgImage(wood3Image)}
       >
         <div className="bg-orange-900/20 rounded-md p-1">

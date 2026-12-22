@@ -61,14 +61,19 @@ export const messages = {
     play: "Jogar",
     moduleImageAlt: "mapa módulo {id}",
     modules: {
-      selectors: "Módulo 1 - Seletores",
-      colorsAndTypography: "Módulo 2 - Cores e Tipografia",
+      selectors: "Módulo 1 - O Mago dos Seletores",
+      colorsAndTypography: "Módulo 2 - Estilos de Texto Elficos",
     },
     moduleIntros: {
       selectors: {
         title: "A Magia dos Seletores",
         description:
-          "Parece que o mago esta com dificuldade de organizar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as coisas que você quer estilizar no mundo da web.",
+          "Parece que o mago esta com dificuldade de encontrar sua biblioteca de poções. Ajude-o com a magia dos seletores, uma forma de escolher as extamente que você quer estilizar no mundo da web.",
+      },
+      colorsAndTypography: {
+        title: "A Escrita dos Elfos",
+        description:
+          "Os elfos guardam sua história em pergaminhos, mas os textos perderam a beleza com o tempo. Ajude-os com a magia dos estilos de texto, uma forma de mudar as cores, as fontes e a aparência das palavras.",
       },
     },
     hud: {
@@ -107,12 +112,25 @@ export const messages = {
     correct: "Correto! Veja a avaliação da sua solução.",
     incorrect: "Não foi dessa vez. Tente novamente!",
     incorrectSelector: "Não foi dessa vez. Tente um seletor diferente!",
+    invalidDeclaration: "Declaração inválida. Confira o formato propriedade: valor;",
+    incorrectProperty: "Essa não é a propriedade desta fase.",
+    incorrectValue: "Propriedade certa! Agora confira o valor.",
     evaluate: "Avaliar",
     evaluating: "Avaliando...",
     next: "Próxima Fase",
     backToMap: "Voltar ao Mapa",
     notFound: "Fase não encontrada.",
     paperAlt: "papel",
+    sampleTitle: "Lorem Ipsum",
+    sampleList: [
+      "Dolor sit amet",
+      "Consectetur adipiscing",
+      "Sed do eiusmod",
+      "Tempor incididunt",
+      "Ut labore et dolore",
+    ],
+    sampleText:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
   },
   evaluation: {
     title: "Avaliação",

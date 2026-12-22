@@ -26,7 +26,7 @@ export default function MapBackground() {
             <img
               src={module.image}
               alt={format(messages.map.moduleImageAlt, { id: module.id })}
-              className="block w-full"
+              className="block w-full [image-rendering:pixelated]"
             />
             {module.phases.map((phase, phaseIndex) => (
               <PhaseDisc

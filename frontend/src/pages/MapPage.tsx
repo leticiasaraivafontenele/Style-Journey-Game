@@ -8,7 +8,7 @@ import ModalConfirm from '../components/modal/ModalConfirm';
 import ModalPaper from '../components/modal/ModalPaper';
 import ModalScroll from '../components/modal/ModalScroll';
 import Button from '../components/ui/Button';
-import { MODULE_1 } from '../constants/modules';
+import { LAST_PHASE_ID, MODULE_1, findModuleByPhase } from '../constants/modules';
 import { phasePath } from '../constants/routes';
 import { useAccountActions } from '../hooks/useAccountActions';
 import { useAuth } from '../hooks/useAuth';
@@ -26,6 +26,11 @@ export default function MapPage() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(() => (hasSeenIntro ? 'none' : 'about'));
   const [aboutFromSettings, setAboutFromSettings] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
+
+  const play = () => {
+    const phaseId = Math.min(level + 1, LAST_PHASE_ID);
+    navigate(phasePath((findModuleByPhase(phaseId) ?? MODULE_1).id, phaseId));
+  };
 
   const closeAll = () => {
     markIntroSeen();
@@ -50,7 +55,7 @@ export default function MapPage() {
       <button
         type="button"
         className="bg-yellow-600 w-100 text-amber-900 rounded-md py-2 font-start text-3xl fixed z-10 bottom-5 left-5 cursor-pointer hover:bg-yellow-500 active:scale-95 transition-transform duration-150"
-        onClick={() => navigate(phasePath(MODULE_1.id, level + 1))}
+        onClick={play}
       >
         {messages.map.play}
       </button>
